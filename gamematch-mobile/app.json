@@ -2,7 +2,6 @@
   "expo": {
     "name": "gamematch-mobile",
     "slug": "gamematch-mobile",
-    "owner": "ara71",
     "scheme": "gamematch",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -18,7 +17,7 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "package": "com.gamematch.app",
+      "package": "com.ara.gamematch",
       "softwareKeyboardLayoutMode": "resize",
       "googleServicesFile": "./google-services.json"
     },
@@ -49,11 +48,6 @@
           "color": "#6366f1"
         }
       ]
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "7d4e346a-aa74-46b9-aa3e-24d48d4e99c9"
-      }
-    }
+    ]
   }
 }
