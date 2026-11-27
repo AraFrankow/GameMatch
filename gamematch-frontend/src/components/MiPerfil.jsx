@@ -150,7 +150,8 @@ export default function MiPerfil({ token, usuario, onActualizarUsuario, onVolver
 
   const handleVincularSteamOficial = () => {
     const usuarioId = usuario?.id || perfil?.id;
-    const apiUrl = (import.meta.env.VITE_API_URL || 'https://gamematch-947f.onrender.com/api').replace(/\/$/, '');
+    const baseUrl = (import.meta.env.VITE_API_URL || 'https://gamematch-947f.onrender.com').replace(/\/$/, '');
+    const apiUrl = baseUrl.endsWith('/api') ? baseUrl : `${baseUrl}/api`;
     window.location.href = `${apiUrl}/integraciones/steam/auth?usuario_id=${usuarioId}`;
   };
 
