@@ -19,7 +19,6 @@
       },
       "package": "com.ara.gamematch",
       "softwareKeyboardLayoutMode": "resize",
-      "googleServicesFile": "$GOOGLE_SERVICES_JSON",
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO"
