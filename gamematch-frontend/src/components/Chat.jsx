@@ -616,7 +616,12 @@ export default function Chat({
 
       {/* Modal Perfil */}
       {modalPerfilId && (
-        <ModalPerfilUsuario usuarioId={modalPerfilId} token={token} onClose={() => setModalPerfilId(null)} />
+        <ModalPerfilUsuario 
+          usuarioId={modalPerfilId} 
+          usuarioActual={usuario}
+          token={token} 
+          onClose={() => setModalPerfilId(null)} 
+        />
       )}
     </div>
   );

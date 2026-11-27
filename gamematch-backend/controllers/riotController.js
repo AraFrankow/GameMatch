@@ -210,12 +210,13 @@ const actualizarRolRiot = async (req, res) => {
     const riot = await IntegracionRiot.findOne({ where: { usuario_id } });
     if (!riot) return res.status(404).json({ error: 'No tenés cuenta de Riot vinculada' });
 
-    riot.lol_posicion_principal = posicion_principal;
+    riot.lol_posicion_principal = posicion_principal ? posicion_principal.toUpperCase() : null;
     await riot.save();
 
-    return res.json({ exito: true, posicion: posicion_principal });
+    return res.json({ exito: true, posicion: riot.lol_posicion_principal });
   } catch (err) {
-    return res.status(500).json({ error: 'Error al actualizar rol' });
+    console.error('Error detallado en actualizarRolRiot:', err);
+    return res.status(500).json({ error: err.message || 'Error al actualizar rol' });
   }
 };
 

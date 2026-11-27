@@ -156,15 +156,17 @@ export default function TarjetaRiot({
   const statsCampeones = safeParse(riot.stats_campeones);
 
   const handleGuardarRol = async (nuevoRol) => {
+    const rolAnterior = rolActual;
     try {
       setRolActual(nuevoRol);
       setEditandoRol(false);
       if (token) {
-        await authApi.actualizarRolRiot(token, nuevoRol);
+        await authApi.actualizarRolRiot(token, nuevoRol || null);
         if (onActualizar) onActualizar();
       }
     } catch (err) {
-      alert('Error al actualizar rol');
+      setRolActual(rolAnterior);
+      alert(err.message || 'Error al actualizar rol');
     }
   };
 
