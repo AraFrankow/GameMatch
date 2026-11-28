@@ -39,6 +39,7 @@ const FORM_INICIAL = {
 };
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function Campo({ label, ...props }) {
   return (
@@ -355,6 +356,11 @@ export default function App() {
     e.preventDefault();
     setError('');
 
+    const emailLimpio = form.email.trim();
+    if (!EMAIL_REGEX.test(emailLimpio)) {
+      return setError('Ingresá un correo electrónico válido con dominio (ej: usuario@gmail.com).');
+    }
+
     if (modo === 'registro') {
       if (form.password.length < 8) {
         return setError('La contraseña debe tener al menos 8 caracteres.');
@@ -370,8 +376,8 @@ export default function App() {
     setCargando(true);
     try {
       const data = modo === 'registro' 
-        ? await authApi.registro(form) 
-        : await authApi.login({ email: form.email, password: form.password });
+        ? await authApi.registro({ ...form, email: emailLimpio }) 
+        : await authApi.login({ email: emailLimpio, password: form.password });
       guardarSesion(data.token, data.usuario);
     } catch (err) {
       setError(err.message);
@@ -512,7 +518,16 @@ export default function App() {
 
                   <form onSubmit={handleSubmit}>
                     {modo === 'registro' && <Campo label="Nombre de usuario" name="username" value={form.username} onChange={actualizarCampo} required />}
-                    <Campo label="Email" type="email" name="email" value={form.email} onChange={actualizarCampo} required />
+                    <Campo
+                      label="Email"
+                      type="email"
+                      name="email"
+                      value={form.email}
+                      onChange={actualizarCampo}
+                      pattern="^[^\s@]+@[^\s@]+\.[^\s@]{2,}$"
+                      title="Ingresá un correo electrónico válido con dominio (ej: usuario@gmail.com)"
+                      required
+                    />
                     <Campo label="Contraseña" type="password" name="password" value={form.password} onChange={actualizarCampo} required />
                     
                     {modo === 'registro' && (
@@ -587,7 +602,7 @@ export default function App() {
                     )}
 
                     <button type="submit" disabled={cargando} className="w-full bg-primary hover:bg-primary/90 text-white font-medium rounded-lg py-2 transition disabled:opacity-50 mb-4">
-                      {cargando ? 'Iniciando sesión con Google...' : modo === 'registro' ? 'Crear cuenta' : 'Entrar'}
+                      {cargando ? 'Procesando...' : modo === 'registro' ? 'Crear cuenta' : 'Entrar'}
                     </button>
                   </form>
 

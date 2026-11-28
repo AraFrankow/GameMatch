@@ -10,6 +10,7 @@ const client = new OAuth2Client(
 );
 
 const SALT_ROUNDS = 10;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const verificarSuspension = (usuario) => {
   if (usuario.suspendidoHasta && new Date(usuario.suspendidoHasta) > new Date()) {
@@ -47,15 +48,21 @@ const registro = async (req, res) => {
     if (!username || !email || !password || !rango_edad) {
       return res.status(400).json({ error: 'username, email, password y rango_edad son obligatorios' });
     }
+
+    const emailLimpio = email.trim().toLowerCase();
+    if (!EMAIL_REGEX.test(emailLimpio)) {
+      return res.status(400).json({ error: 'El formato del correo electrónico no es válido (ej: usuario@dominio.com)' });
+    }
+
     if (password.length < 8) return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres' });
 
-    if (await Usuario.findOne({ where: { email } })) return res.status(409).json({ error: 'Ya existe una cuenta con ese email' });
+    if (await Usuario.findOne({ where: { email: emailLimpio } })) return res.status(409).json({ error: 'Ya existe una cuenta con ese email' });
     if (await Usuario.findOne({ where: { username } })) return res.status(409).json({ error: 'Ese nombre de usuario ya está en uso' });
 
     const password_hash = await bcrypt.hash(password, SALT_ROUNDS);
     const usuario = await Usuario.create({
       username,
-      email,
+      email: emailLimpio,
       password_hash,
       rango_edad,
       modo_juego: modo_juego || 'casual',
@@ -74,7 +81,8 @@ const login = async (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) return res.status(400).json({ error: 'email y password son obligatorios' });
 
-    const usuario = await Usuario.findOne({ where: { email } });
+    const emailLimpio = email.trim().toLowerCase();
+    const usuario = await Usuario.findOne({ where: { email: emailLimpio } });
     if (!usuario || !usuario.password_hash) return res.status(401).json({ error: 'Credenciales inválidas' });
     if (!(await bcrypt.compare(password, usuario.password_hash))) return res.status(401).json({ error: 'Credenciales inválidas' });
 
