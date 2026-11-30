@@ -209,45 +209,37 @@ export default function HomeScreen({ navigation, campanita }) {
     );
   };
 
-  const abrirModalReporte = async (usuario) => {
-    try {
-      const { interactuaron } = await usuariosApi.verificarInteraccion(usuario.id);
-
-      if (interactuaron) {
-        setUsuarioAReportar(usuario);
-        setMotivoSeleccionado('lenguaje_inapropiado');
-        setComentarioReporte('');
-        setModalReporteVisible(true);
-      } else {
-        Alert.alert(
-          'Acción no permitida',
-          'Solo podés reportar a jugadores con los que hayas interactuado o compartido una sala.'
-        );
-      }
-    } catch (error) {
-      Alert.alert('Error', 'No se pudo verificar la interacción con el usuario.');
-    }
-  };
+  const abrirModalReporte = (usuario) => {
+      setUsuarioAReportar(usuario);
+      setMotivoSeleccionado('lenguaje_inapropiado');
+      setComentarioReporte('');
+      setModalReporteVisible(true);
+    };
 
   const enviarReporteModal = async () => {
-    if (!usuarioAReportar) return;
+      if (!usuarioAReportar) return;
 
-    setEnviandoReporte(true);
-    try {
-      await usuariosApi.reportar(
-        usuarioAReportar.id,
-        motivoSeleccionado,
-        comentarioReporte || 'Reportado desde la App Móvil'
-      );
-      setModalReporteVisible(false);
-      Alert.alert('Reporte enviado', 'Gracias por mantener la comunidad segura.');
-    } catch (err) {
-      const mensajeError = err.response?.data?.error || 'No se pudo enviar el reporte.';
-      Alert.alert('No se pudo reportar', mensajeError);
-    } finally {
-      setEnviandoReporte(false);
-    }
-  };
+      setEnviandoReporte(true);
+      try {
+        await usuariosApi.reportar(
+          usuarioAReportar.id,
+          motivoSeleccionado,
+          comentarioReporte || 'Reportado desde la App Móvil'
+        );
+        setModalReporteVisible(false);
+        Alert.alert('Reporte enviado', 'Gracias por mantener la comunidad segura.');
+      } catch (err) {
+        const mensajeError =
+          err.response?.data?.error ||
+          err.data?.error ||
+          err.message ||
+          'No se pudo enviar el reporte.';
+        setModalReporteVisible(false);
+        Alert.alert('No se pudo reportar', mensajeError);
+      } finally {
+        setEnviandoReporte(false);
+      }
+    };
 
   const esPremium = Boolean(
     miUsuario?.es_premium === true ||
