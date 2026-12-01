@@ -1,12 +1,14 @@
 import { useState } from 'react';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 export default function BotonPremium({ token, esPremium }) {
   const [cargando, setCargando] = useState(false);
 
   const handleComprar = async () => {
     setCargando(true);
     try {
-      const res = await fetch('http://localhost:3000/api/stripe/crear-checkout-session', {
+      const res = await fetch(`${API_URL}/api/stripe/crear-checkout-session`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -16,7 +18,6 @@ export default function BotonPremium({ token, esPremium }) {
 
       const data = await res.json();
       if (data.url) {
-        // Redirige a la pasarela de pago segura de Stripe
         window.location.href = data.url;
       } else {
         alert('No se pudo iniciar el pago.');

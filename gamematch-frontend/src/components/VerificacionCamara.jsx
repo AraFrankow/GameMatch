@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from 'react';
 
-const URL_API_BACKEND = 'http://localhost:3000/api/usuarios/verificar-edad';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+const URL_API_BACKEND = `${API_URL}/api/usuarios/verificar-edad`;
 
 export default function VerificacionCamara({ token, onSuccess }) {
   const videoRef = useRef(null);
