@@ -321,7 +321,7 @@ export default function Chat({
   useEffect(() => () => { salirDeVoz(); }, []);
 
   return (
-    <div className="h-[calc(100vh-3.8rem)] w-full bg-gm-gradient flex overflow-hidden">
+    <div className="flex-1 h-full min-h-0 w-full bg-gm-gradient flex overflow-hidden">
       {/* Lista lateral de salas */}
       <div className="w-64 bg-surface border-r border-white/10 p-3 flex flex-col h-full shrink-0">
         <button onClick={onVolver} className="text-white/50 text-sm hover:text-white mb-3 text-left">← Volver</button>

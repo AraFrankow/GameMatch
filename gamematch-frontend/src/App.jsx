@@ -36,6 +36,7 @@ const FORM_INICIAL = {
   rango_edad: '18_25',
   modo_juego: 'casual',
   aceptaTerminos: false,
+  aceptaSupervisionParental: false,
 };
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
@@ -88,6 +89,7 @@ export default function App() {
   const [notificaciones, setNotificaciones] = useState([]);
   const [mostrarBloqueados, setMostrarBloqueados] = useState(false);
   const [mensajesNoLeidos, setMensajesNoLeidos] = useState({});
+  const [aceptaParentalGoogle, setAceptaParentalGoogle] = useState(false);
 
   const pagoProcesadoRef = useRef(false);
   const vistaRef = useRef(vista);
@@ -104,6 +106,7 @@ export default function App() {
 
   const resetearFormulario = () => {
     setForm(FORM_INICIAL);
+    setAceptaParentalGoogle(false);
     setError('');
   };
 
@@ -349,7 +352,13 @@ export default function App() {
 
   const actualizarCampo = (e) => {
     const valor = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-    setForm({ ...form, [e.target.name]: valor });
+    setForm((prev) => ({
+      ...prev,
+      [e.target.name]: valor,
+      ...(e.target.name === 'rango_edad' && valor !== 'menor_18'
+        ? { aceptaSupervisionParental: false }
+        : {}),
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -370,6 +379,9 @@ export default function App() {
       }
       if (!form.aceptaTerminos) {
         return setError('Debés aceptar los Términos de Servicio y la Política de Privacidad.');
+      }
+      if (form.rango_edad === 'menor_18' && !form.aceptaSupervisionParental) {
+        return setError('Al registrarte como menor de 18 años, debés confirmar que contás con supervisión parental.');
       }
     }
 
@@ -403,11 +415,21 @@ export default function App() {
 
   const completarGoogleConDatos = async () => {
     setError('');
+    if (rangoGoogle === 'menor_18' && !aceptaParentalGoogle) {
+      return setError('Al registrarte como menor de 18 años, debés confirmar que contás con supervisión parental.');
+    }
+
     setCargando(true);
     try {
-      const data = await authApi.google({ id_token: googlePendiente, rango_edad: rangoGoogle, modo_juego: modoJuegoGoogle });
+      const data = await authApi.google({
+        id_token: googlePendiente,
+        rango_edad: rangoGoogle,
+        modo_juego: modoJuegoGoogle,
+        aceptaSupervisionParental: rangoGoogle === 'menor_18' ? aceptaParentalGoogle : false,
+      });
       guardarSesion(data.token, data.usuario);
       setGooglePendiente(null);
+      setAceptaParentalGoogle(false);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -493,7 +515,14 @@ export default function App() {
                   
                   <label className="block mb-3">
                     <span className="block text-sm text-white/60 mb-1">Rango de edad</span>
-                    <select value={rangoGoogle} onChange={(e) => setRangoGoogle(e.target.value)} className="w-full bg-surface border border-white/10 rounded-lg px-3 py-2 text-white">
+                    <select
+                      value={rangoGoogle}
+                      onChange={(e) => {
+                        setRangoGoogle(e.target.value);
+                        if (e.target.value !== 'menor_18') setAceptaParentalGoogle(false);
+                      }}
+                      className="w-full bg-surface border border-white/10 rounded-lg px-3 py-2 text-white"
+                    >
                       {RANGOS_EDAD.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                     </select>
                   </label>
@@ -504,6 +533,35 @@ export default function App() {
                       {MODOS_JUEGO.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                     </select>
                   </label>
+
+                  {rangoGoogle === 'menor_18' && (
+                    <div className="flex items-start gap-2 mb-4 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 select-none">
+                      <input
+                        type="checkbox"
+                        id="aceptaParentalGoogle"
+                        checked={aceptaParentalGoogle}
+                        onChange={(e) => setAceptaParentalGoogle(e.target.checked)}
+                        className="mt-0.5 rounded bg-surface border-amber-400/40 text-amber-400 focus:ring-0 cursor-pointer"
+                      />
+                      <label htmlFor="aceptaParentalGoogle" className="text-xs text-amber-200/90 leading-tight cursor-pointer">
+                        Declaro que cuento con consentimiento y supervisión de madre, padre o tutor legal (
+                        <button
+                          type="button"
+                          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMostrarPadres(true); }}
+                          className="text-amber-400 underline font-medium"
+                        >
+                          ver información para padres
+                        </button>
+                        ).
+                      </label>
+                    </div>
+                  )}
+
+                  {error && (
+                    <div className="text-xs rounded-xl p-3 mb-4 border bg-red-500/10 border-red-500/20 text-red-400">
+                      {error}
+                    </div>
+                  )}
 
                   <button onClick={completarGoogleConDatos} disabled={cargando} className="w-full bg-primary hover:bg-primary/90 text-white font-medium rounded-lg py-2 transition disabled:opacity-50">
                     {cargando ? 'Creando cuenta...' : 'Continuar'}
@@ -550,8 +608,8 @@ export default function App() {
                           </select>
                         </label>
 
-                        {/* CHECKBOX DE TÉRMINOS Y MENORES */}
-                        <div className="flex items-start gap-2 mb-4 select-none">
+                        {/* CHECKBOX GENERAL DE TÉRMINOS Y PRIVACIDAD */}
+                        <div className="flex items-start gap-2 mb-3 select-none">
                           <input
                             type="checkbox"
                             id="aceptaTerminos"
@@ -567,7 +625,7 @@ export default function App() {
                               onClick={(e) => { e.preventDefault(); e.stopPropagation(); setVista('terminos'); }} 
                               className="text-primary underline"
                             >
-                              Términos
+                              Términos de Servicio
                             </button>{' '}
                             y la{' '}
                             <button 
@@ -575,19 +633,35 @@ export default function App() {
                               onClick={(e) => { e.preventDefault(); e.stopPropagation(); setVista('privacidad'); }} 
                               className="text-primary underline"
                             >
-                              Privacidad
-                            </button>
-                            . Si soy menor, confirmo supervisión parental ({' '}
-                            <button 
-                              type="button" 
-                              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMostrarPadres(true); }} 
-                              className="text-amber-400 underline font-medium"
-                            >
-                              ver info para padres
-                            </button>
-                            ).
+                              Política de Privacidad
+                            </button>.
                           </label>
                         </div>
+
+                        {/* CHECKBOX CONDICIONAL SOLO PARA MENORES DE 18 */}
+                        {form.rango_edad === 'menor_18' && (
+                          <div className="flex items-start gap-2 mb-4 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 select-none">
+                            <input
+                              type="checkbox"
+                              id="aceptaSupervisionParental"
+                              name="aceptaSupervisionParental"
+                              checked={form.aceptaSupervisionParental}
+                              onChange={actualizarCampo}
+                              className="mt-0.5 rounded bg-surface border-amber-400/40 text-amber-400 focus:ring-0 cursor-pointer"
+                            />
+                            <label htmlFor="aceptaSupervisionParental" className="text-xs text-amber-200/90 leading-tight cursor-pointer">
+                              Declaro que cuento con consentimiento y supervisión de madre, padre o tutor legal para utilizar la plataforma (
+                              <button 
+                                type="button" 
+                                onClick={(e) => { e.preventDefault(); e.stopPropagation(); setMostrarPadres(true); }} 
+                                className="text-amber-400 underline font-medium"
+                              >
+                                ver info para padres
+                              </button>
+                              ).
+                            </label>
+                          </div>
+                        )}
                       </>
                     )}
 
@@ -612,17 +686,24 @@ export default function App() {
                     <div className="h-px bg-white/10 flex-1" />
                   </div>
 
-                  <div className="flex justify-center">
+                  <div className="flex flex-col items-center gap-2">
                     {GOOGLE_CLIENT_ID ? (
-                      <button
-                        type="button"
-                        onClick={handleGoogleRedirect}
-                        disabled={cargando}
-                        className="w-full py-2.5 px-4 rounded-xl bg-white text-black font-semibold flex items-center justify-center gap-2 hover:bg-gray-100 transition disabled:opacity-50"
-                      >
-                        <img src="/google-icon.svg" alt="Google" className="w-5 h-5" />
-                        Continuar con Google
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={handleGoogleRedirect}
+                          disabled={cargando}
+                          className="w-full py-2.5 px-4 rounded-xl bg-white text-black font-semibold flex items-center justify-center gap-2 hover:bg-gray-100 transition disabled:opacity-50"
+                        >
+                          <img src="/google-icon.svg" alt="Google" className="w-5 h-5" />
+                          Continuar con Google
+                        </button>
+                        <p className="text-[11px] text-white/40 text-center leading-tight">
+                          Al continuar con Google, aceptás los{' '}
+                          <button type="button" onClick={() => setVista('terminos')} className="text-white/60 underline">Términos</button> y la{' '}
+                          <button type="button" onClick={() => setVista('privacidad')} className="text-white/60 underline">Privacidad</button>.
+                        </p>
+                      </>
                     ) : (
                       <p className="text-white/40 text-xs text-center">Falta VITE_GOOGLE_CLIENT_ID en el .env</p>
                     )}
@@ -651,7 +732,7 @@ export default function App() {
 
   return (
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-      <div className="min-h-screen bg-gm-gradient flex flex-col">
+      <div className={`${vista === 'chat' ? 'h-screen overflow-hidden' : 'min-h-screen'} bg-gm-gradient flex flex-col`}>
         <header className="bg-card/80 backdrop-blur border-b border-white/10 px-4 py-2.5 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-4">
             <span className="text-white font-bold text-lg cursor-pointer" onClick={() => setVista('busqueda')}>GameMatch</span>
@@ -732,7 +813,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1">
+        <main className={`flex-1 ${vista === 'chat' ? 'min-h-0 flex flex-col overflow-hidden' : ''}`}>
           {vista === 'admin' ? (
             <AdminPanel
               token={sesion.token}
