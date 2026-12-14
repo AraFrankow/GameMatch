@@ -9,6 +9,7 @@ const MAPEO_ROLES = {
   BOT: 'ADC',
   UTILITY: 'SUPPORT',
 };
+const ROLES_VALIDOS = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'];
 
 const QUEUE_ARAM = 450;
 const QUEUES_ARENA = [1700, 1710, 1704];
@@ -86,6 +87,7 @@ const obtenerStatsYPartidas = async (gameName, tagLine, region) => {
   let victorias = 0;
 
   const campeonesMap = {};
+  const conteoPosiciones = {};
   const ultimasPartidas = [];
 
   for (const matchId of matchIds) {
@@ -119,6 +121,10 @@ const obtenerStatsYPartidas = async (gameName, tagLine, region) => {
 
       const posicionCalculada = deducirPosicion(jugador, info);
 
+      if (ROLES_VALIDOS.includes(posicionCalculada)) {
+        conteoPosiciones[posicionCalculada] = (conteoPosiciones[posicionCalculada] || 0) + 1;
+      }
+
       ultimasPartidas.push({
         id: matchId,
         campeon: champ,
@@ -151,9 +157,14 @@ const obtenerStatsYPartidas = async (gameName, tagLine, region) => {
       : ((datos.kills + datos.assists) / datos.deaths).toFixed(2),
   }));
 
+  const lolPosicionPrincipal = Object.keys(conteoPosiciones).length > 0
+    ? Object.entries(conteoPosiciones).sort((a, b) => b[1] - a[1])[0][0]
+    : null;
+
   return {
     puuid,
     kdaPromedio: Number(kdaPromedio.toFixed(2)),
+    lolPosicionPrincipal,
     statsCampeones,
     ultimasPartidas,
   };

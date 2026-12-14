@@ -3,20 +3,6 @@ const axios = require('axios');
 const { calcularSinergiaDuo } = require('../utils/sinergia');
 const { obtenerStatsYPartidas } = require('../utils/riotService');
 
-const CLUSTER_POR_REGION = {
-  la1: 'americas', lan: 'americas',
-  la2: 'americas', las: 'americas',
-  na1: 'americas', na: 'americas',
-  br1: 'americas', br: 'americas',
-  oc1: 'americas',
-  euw1: 'europe', euw: 'europe',
-  eun1: 'europe', eune: 'europe',
-  tr1: 'europe', tr: 'europe',
-  ru: 'europe',
-  kr: 'asia',
-  jp1: 'asia', jp: 'asia',
-};
-
 const PLATAFORMA_POR_REGION = {
   las: 'la2', la2: 'la2',
   lan: 'la1', la1: 'la1',
@@ -31,12 +17,19 @@ const PLATAFORMA_POR_REGION = {
   oc1: 'oc1',
 };
 
-const MAPEO_ROLES = {
-  TOP: 'TOP',
-  JUNGLE: 'JUNGLE',
-  MIDDLE: 'MID',
-  BOTTOM: 'ADC',
-  UTILITY: 'SUPPORT',
+const ROLES_VALIDOS = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'];
+
+const normalizarRol = (rol) => {
+  if (!rol || typeof rol !== 'string') return null;
+  const upper = rol.trim().toUpperCase();
+  const equivalencias = {
+    MIDDLE: 'MID',
+    BOTTOM: 'ADC',
+    BOT: 'ADC',
+    UTILITY: 'SUPPORT',
+  };
+  const rolMapeado = equivalencias[upper] || upper;
+  return ROLES_VALIDOS.includes(rolMapeado) ? rolMapeado : null;
 };
 
 async function obtenerTopCampeones(puuid, plataforma, apiKey) {
@@ -55,49 +48,6 @@ async function obtenerTopCampeones(puuid, plataforma, apiKey) {
   }
 }
 
-const obtenerRolMasJugado = async (puuid, cluster, apiKey) => {
-  try {
-    const urlMatchIds = `https://${cluster}.api.riotgames.com/lol/match/v5/matches/by-puuid/${puuid}/ids?start=0&count=10`;
-    const resIds = await fetch(urlMatchIds, { headers: { 'X-Riot-Token': apiKey } });
-    if (!resIds.ok) return null;
-
-    const matchIds = await resIds.json();
-    if (!matchIds || matchIds.length === 0) return null;
-
-    const conteoRoles = {};
-
-    for (const matchId of matchIds.slice(0, 5)) {
-      const urlMatch = `https://${cluster}.api.riotgames.com/lol/match/v5/matches/${matchId}`;
-      const resMatch = await fetch(urlMatch, { headers: { 'X-Riot-Token': apiKey } });
-      if (!resMatch.ok) continue;
-
-      const matchData = await resMatch.json();
-      const jugador = matchData.info?.participants?.find((p) => p.puuid === puuid);
-
-      if (jugador && jugador.individualPosition) {
-        const pos = MAPEO_ROLES[jugador.individualPosition.toUpperCase()] || jugador.individualPosition;
-        if (pos && pos !== 'Invalid') {
-          conteoRoles[pos] = (conteoRoles[pos] || 0) + 1;
-        }
-      }
-    }
-
-    let rolDominante = null;
-    let maxConteo = 0;
-    for (const [rol, conteo] of Object.entries(conteoRoles)) {
-      if (conteo > maxConteo) {
-        maxConteo = conteo;
-        rolDominante = rol;
-      }
-    }
-
-    return rolDominante;
-  } catch (err) {
-    console.error('[Riot Debug] Error calculando rol desde historial:', err.message);
-    return null;
-  }
-};
-
 const vincularRiot = async (req, res) => {
   try {
     const { game_name, tag_line, region, posicion_principal } = req.body;
@@ -112,11 +62,12 @@ const vincularRiot = async (req, res) => {
       return res.status(400).json({ error: 'game_name, tag_line y region son obligatorios' });
     }
 
+    const gameNameClean = game_name.trim();
+    const tagLineClean = tag_line.replace(/^#/, '').trim();
     const regionClean = region.trim().toLowerCase();
-    const cluster = CLUSTER_POR_REGION[regionClean] || 'americas';
     const plataforma = PLATAFORMA_POR_REGION[regionClean] || 'la2';
 
-    const datosRiotAPI = await obtenerStatsYPartidas(game_name, tag_line, regionClean);
+    const datosRiotAPI = await obtenerStatsYPartidas(gameNameClean, tagLineClean, regionClean);
     const puuid = datosRiotAPI.puuid;
 
     let nivel_invocador = null;
@@ -154,15 +105,12 @@ const vincularRiot = async (req, res) => {
       top_champions = await obtenerTopCampeones(puuid, plataforma, apiKey);
     }
 
-    let rolFinal = posicion_principal || null;
-    if (!rolFinal) {
-      rolFinal = await obtenerRolMasJugado(puuid, cluster, apiKey);
-    }
+    const rolFinal = normalizarRol(posicion_principal) || normalizarRol(datosRiotAPI.lolPosicionPrincipal);
 
     const [registro] = await IntegracionRiot.upsert({
       usuario_id,
       riot_puuid: puuid,
-      riot_username: `${game_name}#${tag_line}`,
+      riot_username: `${gameNameClean}#${tagLineClean}`,
       region: regionClean,
       nivel_invocador,
       rango_lol,
@@ -172,7 +120,7 @@ const vincularRiot = async (req, res) => {
       lol_wins,
       lol_losses,
       lol_posicion_principal: rolFinal,
-      top_champions: top_champions,
+      top_champions,
       kda_promedio: datosRiotAPI.kdaPromedio,
       stats_campeones: JSON.stringify(datosRiotAPI.statsCampeones),
       ultimas_partidas: JSON.stringify(datosRiotAPI.ultimasPartidas),
@@ -210,7 +158,7 @@ const actualizarRolRiot = async (req, res) => {
     const riot = await IntegracionRiot.findOne({ where: { usuario_id } });
     if (!riot) return res.status(404).json({ error: 'No tenés cuenta de Riot vinculada' });
 
-    riot.lol_posicion_principal = posicion_principal ? posicion_principal.toUpperCase() : null;
+    riot.lol_posicion_principal = normalizarRol(posicion_principal);
     await riot.save();
 
     return res.json({ exito: true, posicion: riot.lol_posicion_principal });

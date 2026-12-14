@@ -20,7 +20,7 @@ const IntegracionRiot = sequelize.define('IntegracionRiot', {
   lol_wins: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true, defaultValue: 0 },
   lol_losses: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true, defaultValue: 0 },
   lol_posicion_principal: { 
-    type: DataTypes.ENUM('TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'), 
+    type: DataTypes.ENUM('TOP', 'JUNGLE', 'MID', 'ADC', 'SUPPORT'), 
     allowNull: true 
   },
   top_champions: {
