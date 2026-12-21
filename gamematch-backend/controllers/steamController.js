@@ -51,7 +51,14 @@ const vincularSteam = async (req, res) => {
     if (!apiKey) return res.status(503).json({ error: 'Falta STEAM_API_KEY en el .env' });
 
     const yaVinculado = await IntegracionSteam.findOne({ where: { usuario_id } });
-    if (yaVinculado) return res.status(409).json({ error: 'Ya tenes una cuenta de Steam vinculada. Desvinculala primero.' });
+    if (yaVinculado) {
+      return res.status(409).json({ error: 'Ya tenes una cuenta de Steam vinculada. Desvinculala primero.' });
+    }
+
+    const steamEnUso = await IntegracionSteam.findOne({ where: { steam_id } });
+    if (steamEnUso) {
+      return res.status(409).json({ error: 'Esta cuenta de Steam ya está vinculada a otro usuario de GameMatch.' });
+    }
 
     // Verificar perfil de Steam
     const resPerfil = await fetch(`${STEAM_API_BASE}/ISteamUser/GetPlayerSummaries/v0002/?key=${apiKey}&steamids=${steam_id}`);
@@ -92,6 +99,9 @@ const vincularSteam = async (req, res) => {
 
     return res.status(201).json({ integracion, importacion: resumenImportacion });
   } catch (err) {
+    if (err.name === 'SequelizeUniqueConstraintError') {
+      return res.status(409).json({ error: 'Esta cuenta de Steam ya está vinculada a otro usuario de GameMatch.' });
+    }
     console.error('Error en vincularSteam:', err);
     return res.status(500).json({ error: 'Error al vincular la cuenta de Steam' });
   }

@@ -47,7 +47,11 @@ passport.use(
 
         const steamId = profile.id;
         const steamUsername = profile.displayName || profile.personaname || 'Usuario Steam';
-        const avatarUrl = profile._json?.avatarfull || profile.photos?.[2]?.value || null;
+
+        const steamEnUso = await IntegracionSteam.findOne({ where: { steam_id: steamId } });
+        if (steamEnUso && String(steamEnUso.usuario_id) !== String(usuarioId)) {
+          return done(new Error('Esta cuenta de Steam ya está vinculada a otro usuario de GameMatch.'), null);
+        }
 
         const topJuegos = await obtenerJuegosSteamAPI(steamId);
 
@@ -56,7 +60,7 @@ passport.use(
           defaults: {
             steam_id: steamId,
             steam_username: steamUsername,
-            avatar_url: avatarUrl,
+            total_juegos: topJuegos.length,
             top_juegos: JSON.stringify(topJuegos)
           }
         });
@@ -64,12 +68,12 @@ passport.use(
         if (!creada) {
           integracion.steam_id = steamId;
           integracion.steam_username = steamUsername;
-          integracion.avatar_url = avatarUrl;
+          integracion.total_juegos = topJuegos.length;
           integracion.top_juegos = JSON.stringify(topJuegos);
           await integracion.save();
         }
 
-        delete req.session.usuario_id;
+        if (req.session) delete req.session.usuario_id;
         return done(null, integracion);
       } catch (error) {
         console.error('Error en callback de Steam Passport:', error);
