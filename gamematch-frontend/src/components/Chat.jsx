@@ -18,6 +18,7 @@ export default function Chat({
   const { idioma } = useLanguage();
   const [salas, setSalas] = useState([]);
   const [salaActiva, setSalaActiva] = useState(null);
+  const [mostrarSalas, setMostrarSalas] = useState(true);
   const [mensajes, setMensajes] = useState([]);
   const [texto, setTexto] = useState('');
   const [error, setError] = useState('');
@@ -164,6 +165,10 @@ export default function Chat({
     setMensajes([]);
     setUsuariosEnVozSala([]);
     setSalaActiva(sala);
+
+    if (window.innerWidth < 768) {
+      setMostrarSalas(false);
+    }
 
     if (setMensajesNoLeidos) {
       setMensajesNoLeidos((prev) => ({ ...prev, [sala.id]: 0 }));
@@ -328,6 +333,7 @@ export default function Chat({
       socket.emit('notificar_salida_sala', { sala_id: salaActiva.id });
       setSalaActiva(null);
       setMensajes([]);
+      setMostrarSalas(true);
       cargarSalas();
     } catch (err) {
       setError(err.message);
@@ -338,62 +344,95 @@ export default function Chat({
 
   return (
     <div className="flex-1 h-full min-h-0 w-full max-w-full bg-gm-gradient flex overflow-hidden">
-      {/* Lista lateral de salas */}
-      <div className="w-48 md:w-64 bg-surface border-r border-white/10 p-3 flex flex-col h-full shrink-0 min-h-0">
-        <button onClick={onVolver} className="text-white/50 text-sm hover:text-white mb-3 text-left shrink-0 cursor-pointer">
-          {idioma === 'en' ? '← Back' : '← Volver'}
-        </button>
-        <button onClick={crearSalaGrupal} className="bg-primary hover:bg-primary/90 text-white text-sm rounded-lg py-2 mb-3 shrink-0 font-medium cursor-pointer">
-          {idioma === 'en' ? '+ Group room' : '+ Sala grupal'}
-        </button>
-        <div className="flex-1 overflow-y-auto space-y-1 min-h-0">
-          {salas.map((s) => {
-            const otro = s.tipo === 'privada'
-              ? s.participantes?.find((p) => Number(p.usuario_id || p.id) !== Number(usuario.id)) || s.Usuarios?.find((u) => Number(u.id) !== Number(usuario.id))
-              : null;
-            const cantidadNoLeidos = mensajesNoLeidos[s.id] || 0;
-            const esOtroVerificado = Boolean(otro?.verificado);
+      {/* Lista de chats */}
+      {mostrarSalas && (
+        <div className="w-56 md:w-64 bg-surface border-r border-white/10 p-3 flex flex-col h-full shrink-0 min-h-0">
+          <div className="flex items-center justify-between mb-3 shrink-0">
+            <button onClick={onVolver} className="text-white/50 text-sm hover:text-white text-left cursor-pointer">
+              {idioma === 'en' ? '← Back' : '← Volver'}
+            </button>
+            <button
+              onClick={() => setMostrarSalas(false)}
+              className="text-white/50 hover:text-white text-xs bg-white/5 hover:bg-white/10 px-2 py-1 rounded-lg transition cursor-pointer"
+              title={idioma === 'en' ? 'Hide chats' : 'Ocultar chats'}
+            >
+              {idioma === 'en' ? 'Hide ✕' : 'Ocultar ✕'}
+            </button>
+          </div>
+          <button onClick={crearSalaGrupal} className="bg-primary hover:bg-primary/90 text-white text-sm rounded-lg py-2 mb-3 shrink-0 font-medium cursor-pointer">
+            {idioma === 'en' ? '+ Group room' : '+ Sala grupal'}
+          </button>
+          <div className="flex-1 overflow-y-auto space-y-1 min-h-0">
+            {salas.map((s) => {
+              const otro = s.tipo === 'privada'
+                ? s.participantes?.find((p) => Number(p.usuario_id || p.id) !== Number(usuario.id)) || s.Usuarios?.find((u) => Number(u.id) !== Number(usuario.id))
+                : null;
+              const cantidadNoLeidos = mensajesNoLeidos[s.id] || 0;
+              const esOtroVerificado = Boolean(otro?.verificado);
 
-            return (
-              <button
-                key={s.id}
-                onClick={() => entrarASala(s)}
-                className={`w-full text-left px-3 py-2 rounded-lg text-sm transition flex items-center justify-between cursor-pointer ${
-                  Number(salaActiva?.id) === Number(s.id) ? 'bg-primary text-white' : 'text-white/70 hover:bg-white/5'
-                }`}
-              >
-                <span className="truncate flex items-center gap-1.5 min-w-0">
-                  {s.tipo === 'grupal' ? `${s.nombre || (idioma === 'en' ? 'Group room' : 'Sala grupal')}` : `${otro?.username || 'Chat'}`}
-                  {esOtroVerificado && <span className="text-emerald-400 text-xs shrink-0">✓</span>}
-                </span>
-
-                {cantidadNoLeidos > 0 && Number(salaActiva?.id) !== Number(s.id) && (
-                  <span className="bg-repRojo text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-2 shrink-0 animate-pulse">
-                    {cantidadNoLeidos}
+              return (
+                <button
+                  key={s.id}
+                  onClick={() => entrarASala(s)}
+                  className={`w-full text-left px-3 py-2 rounded-lg text-sm transition flex items-center justify-between cursor-pointer ${
+                    Number(salaActiva?.id) === Number(s.id) ? 'bg-primary text-white' : 'text-white/70 hover:bg-white/5'
+                  }`}
+                >
+                  <span className="truncate flex items-center gap-1.5 min-w-0">
+                    {s.tipo === 'grupal' ? `${s.nombre || (idioma === 'en' ? 'Group room' : 'Sala grupal')}` : `${otro?.username || 'Chat'}`}
+                    {esOtroVerificado && <span className="text-emerald-400 text-xs shrink-0">✓</span>}
                   </span>
-                )}
-              </button>
-            );
-          })}
-          {salas.length === 0 && (
-            <p className="text-white/30 text-xs px-2">
-              {idioma === 'en' ? "You don't have any rooms yet." : 'No tenés salas todavía.'}
-            </p>
-          )}
+
+                  {cantidadNoLeidos > 0 && Number(salaActiva?.id) !== Number(s.id) && (
+                    <span className="bg-repRojo text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-2 shrink-0 animate-pulse">
+                      {cantidadNoLeidos}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+            {salas.length === 0 && (
+              <p className="text-white/30 text-xs px-2">
+                {idioma === 'en' ? "You don't have any rooms yet." : 'No tenés salas todavía.'}
+              </p>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Ventana de Chat */}
       <div className="flex-1 flex flex-col h-full min-w-0 min-h-0 overflow-hidden relative">
         {!salaActiva ? (
-          <div className="flex-1 flex items-center justify-center text-white/30 text-sm p-4 text-center">
-            {idioma === 'en' ? 'Choose a room from the left' : 'Elegí una sala de la izquierda'}
+          <div className="flex-1 flex flex-col items-center justify-center text-white/30 text-sm p-4 text-center gap-3">
+            {!mostrarSalas && (
+              <button
+                onClick={() => setMostrarSalas(true)}
+                className="bg-surface hover:bg-white/10 border border-white/10 text-white text-xs px-3 py-2 rounded-xl transition cursor-pointer"
+              >
+                {idioma === 'en' ? '☰ Show chats' : '☰ Mostrar chats'}
+              </button>
+            )}
+            <span>
+              {idioma === 'en' ? 'Choose a room from the list' : 'Elegí una sala de la lista'}
+            </span>
           </div>
         ) : (
           <>
             {/* Encabezado de la sala */}
             <div className="bg-card border-b border-white/10 p-3 flex flex-wrap items-center justify-between gap-2 shrink-0 min-w-0">
-              <div className="flex items-center gap-3 min-w-0">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                <button
+                  onClick={() => setMostrarSalas((prev) => !prev)}
+                  className="p-1.5 bg-surface hover:bg-white/10 border border-white/10 rounded-lg text-white/80 hover:text-white text-xs transition cursor-pointer shrink-0"
+                  title={
+                    mostrarSalas
+                      ? (idioma === 'en' ? 'Hide chat list' : 'Ocultar lista de chats')
+                      : (idioma === 'en' ? 'Show chat list' : 'Mostrar lista de chats')
+                  }
+                >
+                  {mostrarSalas ? '◀' : '☰'}
+                </button>
+
                 {salaActiva.tipo === 'grupal' ? (
                   <>
                     <button

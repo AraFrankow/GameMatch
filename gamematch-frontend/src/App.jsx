@@ -92,6 +92,7 @@ export default function App() {
   const [notificaciones, setNotificaciones] = useState([]);
   const [mostrarBloqueados, setMostrarBloqueados] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [menuPerfilAbierto, setMenuPerfilAbierto] = useState(false);
   const [mensajesNoLeidos, setMensajesNoLeidos] = useState({});
   const [aceptaParentalGoogle, setAceptaParentalGoogle] = useState(false);
 
@@ -100,11 +101,22 @@ export default function App() {
   const salaActivaIdRef = useRef(salaActivaId);
   const sesionRef = useRef(sesion);
   const estadoActualRef = useRef(sesion?.usuario?.estado || 'conectado');
+  const menuPerfilRef = useRef(null);
 
   useEffect(() => { vistaRef.current = vista; }, [vista]);
   useEffect(() => { salaActivaIdRef.current = salaActivaId; }, [salaActivaId]);
   useEffect(() => { sesionRef.current = sesion; }, [sesion]);
   useEffect(() => { estadoActualRef.current = sesion?.usuario?.estado || 'conectado'; }, [sesion?.usuario?.estado]);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (menuPerfilRef.current && !menuPerfilRef.current.contains(e.target)) {
+        setMenuPerfilAbierto(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const totalMensajesNoLeidos = Object.values(mensajesNoLeidos).reduce((acc, curr) => acc + curr, 0);
 
@@ -482,6 +494,7 @@ export default function App() {
     setNotificaciones([]);
     setMensajesNoLeidos({});
     setMenuAbierto(false);
+    setMenuPerfilAbierto(false);
     resetearFormulario();
     localStorage.removeItem('gm_token');
     localStorage.removeItem('gm_usuario');
@@ -835,56 +848,88 @@ export default function App() {
                 >
                   <option value="conectado" className="bg-slate-800 text-white">{t('estado_conectado')}</option>
                   <option value="ausente" className="bg-slate-800 text-white">{t('estado_ausente')}</option>
-                  <option value="desconectado" className="bg-slate-800 text-white">{t('estado_invisible')}</option>
+                  <option value="desconectado" className="bg-slate-800 text-white">{t('estado_desconectado')}</option>
                 </select>
               </div>
 
-              {sesion.usuario?.rol === 'admin' && (
-                <button
-                  onClick={() => setVista('admin')}
-                  className={`text-xs px-2.5 py-1.5 rounded-xl transition flex items-center gap-1 font-semibold cursor-pointer ${
-                    vista === 'admin'
-                      ? 'bg-amber-500 text-black'
-                      : 'bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30'
-                  }`}
-                  title={t('nav_panel_admin')}
-                >
-                  <span>🛡️</span>
-                  <span>{t('nav_admin')}</span>
-                </button>
-              )}
-
-              <button
-                onClick={() => setMostrarBloqueados(true)}
-                className="text-xs bg-surface/80 hover:bg-white/10 border border-white/10 text-white/80 hover:text-white px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
-                title={t('nav_usuarios_bloqueados')}
-              >
-                <span>🚫</span>
-                <span>{t('nav_bloqueados')}</span>
-              </button>
-
-              <button
-                onClick={() => setVista('perfil')}
-                className={`flex items-center gap-2 px-2.5 py-1 rounded-xl transition cursor-pointer ${
-                  vista === 'perfil' ? 'bg-primary/20 border border-primary/50 text-white' : 'hover:bg-white/5 text-white/80'
-                }`}
-                title={t('nav_ver_perfil')}
-              >
-                <div className="w-6 h-6 rounded-full bg-surface border border-white/20 flex items-center justify-center text-[10px] font-bold overflow-hidden shrink-0">
-                  {sesion.usuario?.foto_perfil ? (
-                    <img src={sesion.usuario.foto_perfil} alt="" className="w-full h-full object-cover" />
-                  ) : (
-                    (sesion.usuario?.username?.[0] || 'U').toUpperCase()
-                  )}
-                </div>
-                <span className="text-xs font-medium">{sesion.usuario?.username}</span>
-                {sesion.usuario?.es_premium && <span className="text-amber-400 text-xs" title="GameMatch Premium">⭐</span>}
-              </button>
-
               <Campanita notificaciones={notificaciones} onAceptar={aceptarInvitacion} onRechazar={rechazarInvitacion} />
-              <button onClick={cerrarSesion} className="text-xs bg-surface hover:bg-white/10 text-white/70 px-3 py-1.5 rounded-lg transition cursor-pointer">
-                {t('nav_salir')}
-              </button>
+
+              {/* MENÚ DESPLEGABLE DEL USUARIO */}
+              <div className="relative" ref={menuPerfilRef}>
+                <button
+                  onClick={() => setMenuPerfilAbierto((prev) => !prev)}
+                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl transition cursor-pointer border ${
+                    menuPerfilAbierto || vista === 'perfil'
+                      ? 'bg-primary/20 border-primary/50 text-white'
+                      : 'bg-surface/60 border-white/10 hover:bg-white/10 text-white/90'
+                  }`}
+                >
+                  <div className="w-6 h-6 rounded-full bg-surface border border-white/20 flex items-center justify-center text-[10px] font-bold overflow-hidden shrink-0">
+                    {sesion.usuario?.foto_perfil ? (
+                      <img src={sesion.usuario.foto_perfil} alt="" className="w-full h-full object-cover" />
+                    ) : (
+                      (sesion.usuario?.username?.[0] || 'U').toUpperCase()
+                    )}
+                  </div>
+                  <span className="text-xs font-medium">{sesion.usuario?.username}</span>
+                  {sesion.usuario?.es_premium && <span className="text-amber-400 text-xs" title="GameMatch Premium">⭐</span>}
+                  <span className="text-[10px] text-white/50 ml-0.5">▾</span>
+                </button>
+
+                {menuPerfilAbierto && (
+                  <div className="absolute right-0 mt-2 w-56 bg-card border border-white/10 rounded-2xl shadow-2xl p-2 z-50 flex flex-col gap-1">
+                    <button
+                      onClick={() => { setVista('perfil'); setMenuPerfilAbierto(false); }}
+                      className="w-full text-left text-xs px-3 py-2 rounded-xl hover:bg-white/10 text-white/90 transition flex items-center gap-2 cursor-pointer"
+                    >
+                      <span>{t('nav_ver_perfil')}</span>
+                    </button>
+
+                    {sesion.usuario?.rol === 'admin' && (
+                      <button
+                        onClick={() => { setVista('admin'); setMenuPerfilAbierto(false); }}
+                        className={`w-full text-left text-xs px-3 py-2 rounded-xl transition flex items-center gap-2 font-semibold cursor-pointer ${
+                          vista === 'admin'
+                            ? 'bg-amber-500 text-black'
+                            : 'text-amber-300 hover:bg-amber-500/20'
+                        }`}
+                      >
+                        <span>{t('nav_panel_admin')}</span>
+                      </button>
+                    )}
+
+                    <button
+                      onClick={() => { setMostrarBloqueados(true); setMenuPerfilAbierto(false); }}
+                      className="w-full text-left text-xs px-3 py-2 rounded-xl hover:bg-white/10 text-white/90 transition flex items-center gap-2 cursor-pointer"
+                    >
+                      <span>{t('nav_usuarios_bloqueados')}</span>
+                    </button>
+
+                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-surface/60 border border-white/5 mt-0.5">
+                      <span className="text-xs text-white/70 flex items-center gap-2">
+                        <span>{t('idioma_label')}</span>
+                      </span>
+                      <select
+                        value={idioma}
+                        onChange={(e) => setIdioma(e.target.value)}
+                        className="bg-transparent text-white text-xs outline-none cursor-pointer font-medium"
+                      >
+                        <option value="es" className="bg-slate-800 text-white">Español</option>
+                        <option value="en" className="bg-slate-800 text-white">English</option>
+                      </select>
+                    </div>
+
+                    <div className="h-px bg-white/10 my-1" />
+
+                    <button
+                      onClick={() => { setMenuPerfilAbierto(false); cerrarSesion(); }}
+                      className="w-full text-left text-xs px-3 py-2 rounded-xl hover:bg-repRojo/20 text-red-300 transition flex items-center gap-2 cursor-pointer"
+                    >
+                      <span>{t('nav_cerrar_sesion')}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="flex md:hidden items-center gap-2 shrink-0">
@@ -939,7 +984,7 @@ export default function App() {
                 >
                   <option value="conectado" className="bg-slate-800 text-white">{t('estado_conectado')}</option>
                   <option value="ausente" className="bg-slate-800 text-white">{t('estado_ausente')}</option>
-                  <option value="desconectado" className="bg-slate-800 text-white">{t('estado_invisible')}</option>
+                  <option value="desconectado" className="bg-slate-800 text-white">{t('estado_desconectado')}</option>
                 </select>
               </div>
 
@@ -952,7 +997,6 @@ export default function App() {
                       : 'bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30'
                   }`}
                 >
-                  <span>🛡️</span>
                   <span>{t('nav_panel_admin')}</span>
                 </button>
               )}
@@ -961,9 +1005,22 @@ export default function App() {
                 onClick={() => { setMostrarBloqueados(true); setMenuAbierto(false); }}
                 className="w-full text-left text-xs bg-surface/60 hover:bg-white/10 border border-white/10 text-white/90 px-3 py-2.5 rounded-xl transition flex items-center gap-2"
               >
-                <span>🚫</span>
                 <span>{t('nav_usuarios_bloqueados')}</span>
               </button>
+
+              <div className="flex items-center justify-between bg-surface/60 border border-white/10 px-3 py-2 rounded-xl">
+                <span className="text-xs text-white/70 flex items-center gap-2">
+                  <span>{t('idioma_label')}</span>
+                </span>
+                <select
+                  value={idioma}
+                  onChange={(e) => setIdioma(e.target.value)}
+                  className="bg-transparent text-white text-xs outline-none cursor-pointer"
+                >
+                  <option value="es" className="bg-slate-800 text-white">Español</option>
+                  <option value="en" className="bg-slate-800 text-white">English</option>
+                </select>
+              </div>
 
               <button
                 onClick={() => { setMenuAbierto(false); cerrarSesion(); }}
@@ -1013,11 +1070,13 @@ export default function App() {
           ) : null}
         </main>
 
-        <Footer
-          onAbrirPrivacidad={() => setVista('privacidad')}
-          onAbrirTerminos={() => setVista('terminos')}
-          onAbrirPadres={() => setMostrarPadres(true)}
-        />
+        {vista !== 'chat' && (
+          <Footer
+            onAbrirPrivacidad={() => setVista('privacidad')}
+            onAbrirTerminos={() => setVista('terminos')}
+            onAbrirPadres={() => setMostrarPadres(true)}
+          />
+        )}
 
         {mostrarBloqueados && createPortal(
           <ModalBloqueados

@@ -31,16 +31,17 @@ export default function PoliticaPrivacidad({ onVolver }) {
               <p>At <strong>GameMatch</strong> we collect only the information strictly necessary to provide our matchmaking and communication services:</p>
               <ul className="list-disc list-inside space-y-1 pl-2 text-white/70">
                 <li><strong>Account information:</strong> Username, email, encrypted password (bcrypt), age range, and play mode preference.</li>
-                <li><strong>Google Authentication (OAuth 2.0):</strong> Name, email, and profile picture provided by Google.</li>
-                <li><strong>Third-party integrations:</strong> Public data from your linked Steam and Riot Games profiles.</li>
+                <li><strong>Google Authentication (OAuth 2.0):</strong> When signing in with Google, we obtain your name, email, and profile picture provided by Google.</li>
+                <li><strong>Third-party integrations:</strong> Public data from your linked Steam and Riot Games profiles (game IDs, platform usernames).</li>
               </ul>
             </section>
             <section className="space-y-2">
               <h2 className="text-lg font-semibold text-white">2. How We Use Information</h2>
+              <p>We use your data to:</p>
               <ul className="list-disc list-inside space-y-1 pl-2 text-white/70">
                 <li>Connect you with other players based on game compatibility and playstyle.</li>
                 <li>Ensure strict age-based isolation between minors and adults.</li>
-                <li>Facilitate real-time chat rooms and direct messages.</li>
+                <li>Facilitate real-time communication through chat rooms and direct messages.</li>
                 <li>Manage active GameMatch Premium subscriptions.</li>
               </ul>
             </section>
@@ -48,8 +49,24 @@ export default function PoliticaPrivacidad({ onVolver }) {
               <h2 className="text-lg font-semibold text-primary">3. Ephemeral Biometric Processing & AI</h2>
               <p className="text-white/90">GameMatch includes an optional age verification feature powered by Computer Vision and AI (OpenCV and DeepFace).</p>
               <p className="text-white/80 font-medium mt-1">
-                <strong>Privacy Guarantee:</strong> Photos processed for age estimation are evaluated <u>exclusively in RAM</u> ephemerally. <strong>No image is stored on disk, databases, or external servers</strong>, and is deleted immediately after analysis.
+                <strong>Privacy Guarantee:</strong> Photos processed for age estimation are evaluated <u>exclusively in the inference server's RAM</u> ephemerally. <strong>No image is stored on disk, databases, or external servers</strong>, and is deleted from memory immediately after analysis.
               </p>
+            </section>
+            <section className="space-y-2">
+              <h2 className="text-lg font-semibold text-white">4. Special Protection of Minors</h2>
+              <p>The safety of users under 18 is a core priority. The platform implements a strict isolation environment where users in the <code>menor_18</code> range can only interact, search for teammates, and join chat rooms with other users in the same age range.</p>
+            </section>
+            <section className="space-y-2">
+              <h2 className="text-lg font-semibold text-white">5. Payment Processing (Stripe)</h2>
+              <p>Commercial transactions for the GameMatch Premium subscription are securely processed through the <strong>Stripe API</strong> payment gateway. GameMatch does not store or directly process credit card numbers or financial credentials on its servers.</p>
+            </section>
+            <section className="space-y-2">
+              <h2 className="text-lg font-semibold text-white">6. Local Storage (Local Storage / Async Storage)</h2>
+              <p>We use local storage in the browser (Web) and on the device (Mobile) to keep your session securely active using JWT authentication tokens (<code>gm_token</code>, <code>gm_usuario</code>).</p>
+            </section>
+            <section className="space-y-2">
+              <h2 className="text-lg font-semibold text-white">7. User Rights & Data Deletion</h2>
+              <p>You have the right to access, correct, or request the permanent deletion of your account and all associated data at any time.</p>
             </section>
             <section className="space-y-2 pt-2 border-t border-white/10">
               <h2 className="text-lg font-semibold text-white">8. Contact</h2>
