@@ -6,6 +6,7 @@ import TarjetaSteam from './TarjetaSteam';
 import BadgeSinergia from './BadgeSinergia';
 import ModalCalificarJugador from './ModalCalificarJugador';
 import EtiquetasDestacadas from './EtiquetasDestacadas';
+import { useLanguage } from '../context/LanguageContext';
 
 const ESTADO_COLOR = {
   conectado: 'bg-emerald-500',
@@ -13,23 +14,18 @@ const ESTADO_COLOR = {
   desconectado: 'bg-slate-500',
 };
 
-const ESTADO_LABEL = {
-  conectado: 'Conectado',
-  ausente: 'Ausente',
-  desconectado: 'Desconectado',
-};
-
-const MODOS_LABEL = {
-  casual: 'Casual',
-  competitivo: 'Competitivo',
-  ambos: 'Casual & Competitivo',
-};
-
 function InsigniasUsuario({ usuario }) {
+  const { idioma, t } = useLanguage();
   if (!usuario) return null;
-  const esMenor = usuario.rango_edad === 'menor_18';
-  const labelEdad = esMenor ? 'Menor' : 'Adulto';
 
+  const MODOS_LABEL = {
+    casual: 'Casual',
+    competitivo: idioma === 'en' ? 'Competitive' : 'Competitivo',
+    ambos: idioma === 'en' ? 'Casual & Competitive' : 'Casual & Competitivo',
+  };
+
+  const esMenor = usuario.rango_edad === 'menor_18';
+  const labelEdad = esMenor ? t('menor') : t('adulto');
   const esPremium = Boolean(usuario.es_premium || usuario.esPremium || Number(usuario.es_premium) === 1);
   const estaVerificado = Boolean(usuario.verificado || usuario.estaVerificado);
 
@@ -48,7 +44,7 @@ function InsigniasUsuario({ usuario }) {
       {usuario.modo_juego && (
         <span
           className="text-[10px] px-2 py-0.5 rounded-md font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 flex items-center gap-1"
-          title="Modo de juego preferido"
+          title={idioma === 'en' ? 'Preferred game mode' : 'Modo de juego preferido'}
         >
           {MODOS_LABEL[usuario.modo_juego] || usuario.modo_juego}
         </span>
@@ -57,18 +53,18 @@ function InsigniasUsuario({ usuario }) {
       {estaVerificado && (
         <span
           className="text-[10px] px-2 py-0.5 rounded-md font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 flex items-center gap-1"
-          title="Cuenta verificada por rostro"
+          title={idioma === 'en' ? 'Face-verified account' : 'Cuenta verificada por rostro'}
         >
-          ✓ Verificado
+          ✓ {t('verificado')}
         </span>
       )}
 
       {esPremium && (
         <span
           className="text-[10px] px-2 py-0.5 rounded-md font-medium bg-amber-500/10 text-amber-300 border border-amber-500/30 flex items-center gap-1"
-          title="Suscripción Premium activa"
+          title={idioma === 'en' ? 'Active Premium subscription' : 'Suscripción Premium activa'}
         >
-          ⭐ Suscripto
+          ⭐ {idioma === 'en' ? 'Subscribed' : 'Suscripto'}
         </span>
       )}
     </div>
@@ -76,11 +72,18 @@ function InsigniasUsuario({ usuario }) {
 }
 
 export default function ModalPerfilUsuario({ token, usuarioId, usuarioActual, onClose, onIrAlChat }) {
+  const { idioma, t } = useLanguage();
   const [perfil, setPerfil] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [pestana, setPestana] = useState('riot');
   const [mostrarModalCalificar, setMostrarModalCalificar] = useState(false);
+
+  const ESTADO_LABEL = {
+    conectado: t('estado_conectado'),
+    ausente: t('estado_ausente'),
+    desconectado: idioma === 'en' ? 'Offline' : 'Desconectado',
+  };
 
   const esUsuarioActualPremium = Boolean(
     usuarioActual?.es_premium === true ||
@@ -139,7 +142,7 @@ export default function ModalPerfilUsuario({ token, usuarioId, usuarioActual, on
         onIrAlChat(res.sala || res);
       }
     } catch (err) {
-      alert(err.message || 'No se pudo iniciar el chat privado');
+      alert(err.message || (idioma === 'en' ? 'Could not start private chat' : 'No se pudo iniciar el chat privado'));
     }
   };
 
@@ -156,7 +159,7 @@ export default function ModalPerfilUsuario({ token, usuarioId, usuarioActual, on
   return (
     <Modal isOpen={Boolean(usuarioId)} onClose={onClose}>
       <div>
-        {cargando && <p className="text-white/50 text-center py-8">Cargando perfil...</p>}
+        {cargando && <p className="text-white/50 text-center py-8">{idioma === 'en' ? 'Loading profile...' : 'Cargando perfil...'}</p>}
         {error && <p className="text-repRojo text-center py-8">{error}</p>}
 
         {perfil && !cargando && (
@@ -187,7 +190,7 @@ export default function ModalPerfilUsuario({ token, usuarioId, usuarioActual, on
 
               <div className="flex items-center justify-center gap-1.5 text-xs text-white/50 mb-3">
                 <span className={`w-2.5 h-2.5 rounded-full ${ESTADO_COLOR[perfil.estado] || 'bg-slate-500'}`} />
-                <span>{ESTADO_LABEL[perfil.estado] || 'Desconectado'}</span>
+                <span>{ESTADO_LABEL[perfil.estado] || (idioma === 'en' ? 'Offline' : 'Desconectado')}</span>
                 {perfil.reputacion_porcentaje !== null && perfil.reputacion_porcentaje !== undefined && (
                   <span className="font-semibold text-emerald-400">· {perfil.reputacion_porcentaje}% rep</span>
                 )}
@@ -249,7 +252,7 @@ export default function ModalPerfilUsuario({ token, usuarioId, usuarioActual, on
 
                 {!perfil.riot && !perfil.steam && (
                   <div className="bg-black/20 border border-white/5 p-3 rounded-xl text-center text-xs text-white/40">
-                    Sin cuentas de juego vinculadas
+                    {idioma === 'en' ? 'No linked game accounts' : 'Sin cuentas de juego vinculadas'}
                   </div>
                 )}
               </div>
@@ -259,13 +262,17 @@ export default function ModalPerfilUsuario({ token, usuarioId, usuarioActual, on
               <div className="flex flex-col w-full gap-2 pt-3 border-t border-white/5 mt-3">
                 {esEntornoDiferente ? (
                   <div className="bg-red-500/10 border border-red-500/20 text-red-300 text-xs p-2.5 rounded-xl text-center">
-                    🚫 No se permiten chats entre usuarios de distintos entornos de edad (Menores / Adultos).
+                    {idioma === 'en'
+                      ? '🚫 Chats between users in different age environments (Minors / Adults) are not allowed.'
+                      : '🚫 No se permiten chats entre usuarios de distintos entornos de edad (Menores / Adultos).'}
                   </div>
                 ) : (
                   <div className="space-y-2 w-full">
                     {!perfil.verificado && (
                       <div className="bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[11px] p-2 rounded-xl text-center">
-                        ⚠️ Usuario no verificado por rostro. Tené precaución al compartir datos personales.
+                        {idioma === 'en'
+                          ? '⚠️ User not face-verified. Be careful when sharing personal data.'
+                          : '⚠️ Usuario no verificado por rostro. Tené precaución al compartir datos personales.'}
                       </div>
                     )}
 
@@ -274,16 +281,16 @@ export default function ModalPerfilUsuario({ token, usuarioId, usuarioActual, on
                         onClick={iniciarChatPrivado}
                         className="flex-1 bg-primary hover:bg-primary/90 text-white font-medium py-2.5 rounded-xl transition text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer"
                       >
-                        Hablar por privado
+                        {idioma === 'en' ? 'Message privately' : 'Hablar por privado'}
                       </button>
 
                       {puedeCalificar && (
                         <button
                           onClick={() => setMostrarModalCalificar(true)}
                           className="bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold px-3 py-2.5 rounded-xl transition text-xs flex items-center gap-1 shrink-0 cursor-pointer"
-                          title="Calificar a este jugador"
+                          title={idioma === 'en' ? 'Rate this player' : 'Calificar a este jugador'}
                         >
-                          ⭐ Calificar
+                          ⭐ {idioma === 'en' ? 'Rate' : 'Calificar'}
                         </button>
                       )}
                     </div>

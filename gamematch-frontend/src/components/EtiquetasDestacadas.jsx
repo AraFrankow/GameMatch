@@ -1,24 +1,26 @@
 import React from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function EtiquetasDestacadas({ porcentajeReputacion, etiquetas, esUsuarioPremium }) {
+  const { idioma } = useLanguage();
   const rep = porcentajeReputacion ?? 100;
 
   return (
     <div className="w-full space-y-2 mt-3 text-left bg-surface/30 p-3 rounded-xl border border-white/5">
-      {/* 1. SECCIÓN PÚBLICA: Porcentaje y barra de reputación */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-semibold text-white/70">Reputación comunitaria</span>
+          <span className="font-semibold text-white/70">
+            {idioma === 'en' ? 'Community reputation' : 'Reputación comunitaria'}
+          </span>
           <span
             className={`font-bold ${
               rep >= 70 ? 'text-emerald-400' : rep >= 40 ? 'text-amber-400' : 'text-red-400'
             }`}
           >
-            {rep}% Positiva
+            {rep}% {idioma === 'en' ? 'Positive' : 'Positiva'}
           </span>
         </div>
 
-        {/* Barra visual de porcentaje */}
         <div className="w-full h-2 bg-black/40 rounded-full overflow-hidden border border-white/5">
           <div
             className={`h-full transition-all duration-500 rounded-full ${
@@ -29,15 +31,14 @@ export default function EtiquetasDestacadas({ porcentajeReputacion, etiquetas, e
         </div>
       </div>
 
-      {/* 2. SECCIÓN EXCLUSIVA PREMIUM: Desglose de etiquetas */}
       {esUsuarioPremium ? (
         <div className="pt-2 border-t border-white/5 space-y-1.5">
           <p className="text-[10px] font-semibold text-white/50 uppercase tracking-wider">
-            Etiquetas elegidas por la comunidad
+            {idioma === 'en' ? 'Tags chosen by the community' : 'Etiquetas elegidas por la comunidad'}
           </p>
           {!etiquetas || etiquetas.length === 0 ? (
             <p className="text-[11px] text-white/40 italic">
-              Aún no registró etiquetas de otros jugadores.
+              {idioma === 'en' ? 'No tags recorded from other players yet.' : 'Aún no registró etiquetas de otros jugadores.'}
             </p>
           ) : (
             <div className="flex flex-wrap gap-1.5 pt-1">
@@ -64,13 +65,16 @@ export default function EtiquetasDestacadas({ porcentajeReputacion, etiquetas, e
           )}
         </div>
       ) : (
-        /* Bloqueo Free */
         <div className="mt-2 bg-gradient-to-r from-amber-500/10 via-purple-500/10 to-amber-500/10 border border-amber-500/20 rounded-lg p-2.5 text-center space-y-1">
           <div className="flex items-center justify-center gap-1.5 text-amber-300 text-xs font-bold">
-            <span>🔒</span> Desglose de etiquetas bloqueado
+            <span>🔒</span> {idioma === 'en' ? 'Tag breakdown locked' : 'Desglose de etiquetas bloqueado'}
           </div>
           <p className="text-[10px] text-white/60 leading-tight">
-            Suscribite a <strong className="text-amber-400">Premium</strong> para ver qué etiquetas específicas (como "Líder táctico" o "Mente fría") le asignaron otros jugadores.
+            {idioma === 'en' ? (
+              <>Subscribe to <strong className="text-amber-400">Premium</strong> to see which specific tags other players assigned.</>
+            ) : (
+              <>Suscribite a <strong className="text-amber-400">Premium</strong> para ver qué etiquetas específicas le asignaron otros jugadores.</>
+            )}
           </p>
         </div>
       )}

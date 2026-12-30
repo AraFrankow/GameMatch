@@ -1,12 +1,15 @@
 import React from 'react';
-
-const MODOS_LABEL = {
-  casual: 'Casual',
-  competitivo: 'Competitivo',
-  ambos: 'Casual & Competitivo',
-};
+import { useLanguage } from '../context/LanguageContext';
 
 export default function TarjetaJugador({ jugador, onVerPerfil, onBloquear, onReportar }) {
+  const { idioma, t } = useLanguage();
+
+  const MODOS_LABEL = {
+    casual: 'Casual',
+    competitivo: idioma === 'en' ? 'Competitive' : 'Competitivo',
+    ambos: idioma === 'en' ? 'Casual & Competitive' : 'Casual & Competitivo',
+  };
+
   const esPremium = Boolean(
     jugador.es_premium === true ||
       jugador.es_premium === 1 ||
@@ -25,7 +28,6 @@ export default function TarjetaJugador({ jugador, onVerPerfil, onBloquear, onRep
       )}
 
       <div>
-        {/* CABECERA CON AVATAR + SIMBOLITO DE ESTADO */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => onVerPerfil(jugador.id)}>
             <div className="relative shrink-0">
@@ -49,9 +51,11 @@ export default function TarjetaJugador({ jugador, onVerPerfil, onBloquear, onRep
                 }`}
                 title={
                   jugador.estado === 'conectado'
-                    ? 'Conectado'
+                    ? t('estado_conectado')
                     : jugador.estado === 'ausente'
-                    ? 'Ausente'
+                    ? t('estado_ausente')
+                    : idioma === 'en'
+                    ? 'Offline'
                     : 'Desconectado'
                 }
               />
@@ -61,7 +65,11 @@ export default function TarjetaJugador({ jugador, onVerPerfil, onBloquear, onRep
               <h3 className="text-white font-bold text-sm truncate max-w-[130px]">{jugador.username}</h3>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <p className="text-white/40 text-[11px]">
-                  {jugador.rango_edad ? `Edad: ${jugador.rango_edad}` : 'Jugador GameMatch'}
+                  {jugador.rango_edad
+                    ? `${idioma === 'en' ? 'Age' : 'Edad'}: ${jugador.rango_edad}`
+                    : idioma === 'en'
+                    ? 'GameMatch Player'
+                    : 'Jugador GameMatch'}
                 </p>
                 {jugador.modo_juego && (
                   <span className="text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-1.5 py-0.2 rounded text-[10px] font-medium">
@@ -74,12 +82,11 @@ export default function TarjetaJugador({ jugador, onVerPerfil, onBloquear, onRep
 
           <div className="text-right">
             <span className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold text-xs px-2 py-1 rounded-lg inline-block">
-              🤝 {jugador.sinergia_porcentaje ?? 50}% Sinergia
+              🤝 {jugador.sinergia_porcentaje ?? 50}% {idioma === 'en' ? 'Synergy' : 'Sinergia'}
             </span>
           </div>
         </div>
 
-        {/* CUENTAS VINCULADAS */}
         <div className="space-y-2 mb-4 text-left">
           {jugador.riot && (
             <div className="bg-black/30 border border-white/5 rounded-xl p-2.5 text-xs">
@@ -94,31 +101,30 @@ export default function TarjetaJugador({ jugador, onVerPerfil, onBloquear, onRep
 
           {jugador.steam && (
             <div className="bg-[#66c0f4]/10 border border-[#66c0f4]/20 rounded-xl p-2.5 text-xs text-[#66c0f4] font-bold">
-              🎮 {jugador.steam.steam_username || 'Cuenta Steam'}
+              🎮 {jugador.steam.steam_username || (idioma === 'en' ? 'Steam Account' : 'Cuenta Steam')}
             </div>
           )}
 
           {!jugador.riot && !jugador.steam && (
             <div className="bg-black/20 border border-white/5 rounded-xl p-2.5 text-xs text-white/40 text-center">
-              Sin integraciones de juegos
+              {t('sin_integraciones')}
             </div>
           )}
         </div>
       </div>
 
-      {/* BOTONES DE ACCIÓN */}
       <div className="flex gap-2 pt-2 border-t border-white/5">
         <button
           onClick={() => onVerPerfil(jugador.id)}
           className="flex-1 bg-primary hover:bg-primary/90 text-white font-medium py-2 rounded-xl text-xs transition cursor-pointer"
         >
-          Ver Perfil
+          {t('ver_perfil')}
         </button>
 
         <button
           onClick={onBloquear}
           className="bg-surface hover:bg-white/10 text-amber-400 p-2 rounded-xl border border-white/10 transition cursor-pointer"
-          title="Bloquear jugador"
+          title={idioma === 'en' ? 'Block player' : 'Bloquear jugador'}
         >
           🚫
         </button>
@@ -126,7 +132,7 @@ export default function TarjetaJugador({ jugador, onVerPerfil, onBloquear, onRep
         <button
           onClick={onReportar}
           className="bg-surface hover:bg-white/10 text-red-400 p-2 rounded-xl border border-white/10 transition cursor-pointer"
-          title="Reportar jugador"
+          title={idioma === 'en' ? 'Report player' : 'Reportar jugador'}
         >
           🚨
         </button>

@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { authApi } from '../api';
 import Modal from './Modal';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function ModalBloqueados({ token, onClose, onDesbloquear }) {
+  const { idioma, t } = useLanguage();
   const [bloqueados, setBloqueados] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -16,9 +18,9 @@ export default function ModalBloqueados({ token, onClose, onDesbloquear }) {
         const lista = Array.isArray(data) ? data : data?.bloqueos || [];
         setBloqueados(lista);
       })
-      .catch((err) => setError(err.message || 'Error al cargar bloqueados'))
+      .catch((err) => setError(err.message || (idioma === 'en' ? 'Error loading blocked users' : 'Error al cargar bloqueados')))
       .finally(() => setCargando(false));
-  }, [token]);
+  }, [token, idioma]);
 
   const handleDesbloquear = async (usuarioId) => {
     try {
@@ -35,7 +37,7 @@ export default function ModalBloqueados({ token, onClose, onDesbloquear }) {
         onDesbloquear(usuarioId);
       }
     } catch (err) {
-      alert(err.message || 'Error al desbloquear usuario');
+      alert(err.message || (idioma === 'en' ? 'Error unblocking user' : 'Error al desbloquear usuario'));
     }
   };
 
@@ -43,17 +45,17 @@ export default function ModalBloqueados({ token, onClose, onDesbloquear }) {
     <Modal 
       isOpen={true} 
       onClose={onClose} 
-      titulo={<><span>🚫</span> Usuarios Bloqueados</>}
+      titulo={<><span>🚫</span> {t('bloqueados_titulo')}</>}
     >
       <div className="space-y-4">
-        {cargando && <p className="text-white/50 text-center py-6 text-xs">Cargando lista...</p>}
+        {cargando && <p className="text-white/50 text-center py-6 text-xs">{t('cargando')}</p>}
         {error && <p className="text-red-400 text-center py-4 text-xs">{error}</p>}
 
         {!cargando && !error && (
           <div className="max-h-80 overflow-y-auto space-y-2 pr-1">
             {!Array.isArray(bloqueados) || bloqueados.length === 0 ? (
               <p className="text-white/40 text-xs text-center py-6 italic">
-                No tenés usuarios en tu lista de bloqueados.
+                {t('bloqueados_vacio')}
               </p>
             ) : (
               bloqueados.map((item) => {
@@ -77,7 +79,7 @@ export default function ModalBloqueados({ token, onClose, onDesbloquear }) {
                       onClick={() => handleDesbloquear(usuarioId)}
                       className="text-xs bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-lg transition font-medium cursor-pointer"
                     >
-                      Desbloquear
+                      {t('bloqueados_desbloquear')}
                     </button>
                   </div>
                 );

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 const TextoExpandible = ({ texto, limite = 45 }) => {
+  const { idioma } = useLanguage();
   const [expandido, setExpandido] = useState(false);
 
   if (!texto) return <span>-</span>;
@@ -17,7 +19,13 @@ const TextoExpandible = ({ texto, limite = 45 }) => {
         }}
         className="ml-2 text-purple-400 hover:text-purple-300 font-semibold text-xs underline focus:outline-none cursor-pointer"
       >
-        {expandido ? 'Ver menos' : 'Ver más'}
+        {expandido
+          ? idioma === 'en'
+            ? 'Show less'
+            : 'Ver menos'
+          : idioma === 'en'
+          ? 'Show more'
+          : 'Ver más'}
       </button>
     </span>
   );

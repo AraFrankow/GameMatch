@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 function CampeonItem({ championId, level, points }) {
+  const { idioma } = useLanguage();
   const [error, setError] = useState(false);
 
-  const puntosFormateados = points > 999 
-    ? `${(points / 1000).toFixed(0)}k pts` 
+  const puntosFormateados = points > 999
+    ? `${(points / 1000).toFixed(0)}k pts`
     : `${points} pts`;
 
   return (
@@ -12,7 +14,7 @@ function CampeonItem({ championId, level, points }) {
       {!error ? (
         <img
           src={`https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/${championId}.png`}
-          alt="Campeón"
+          alt={idioma === 'en' ? 'Champion' : 'Campeón'}
           className="w-8 h-8 rounded-full border border-amber-400/50 object-cover"
           onError={() => setError(true)}
         />
@@ -24,7 +26,7 @@ function CampeonItem({ championId, level, points }) {
 
       <div className="min-w-0 flex-1">
         <p className="text-[10px] font-bold text-amber-300 uppercase leading-none">
-          Maestría {level}
+          {idioma === 'en' ? `Mastery ${level}` : `Maestría ${level}`}
         </p>
         <p className="text-[10px] text-white/60 font-mono mt-0.5">
           {puntosFormateados}
@@ -35,6 +37,7 @@ function CampeonItem({ championId, level, points }) {
 }
 
 export default function TopCampeones({ campeones }) {
+  const { idioma } = useLanguage();
   let lista = campeones;
 
   if (typeof lista === 'string') {
@@ -60,7 +63,7 @@ export default function TopCampeones({ campeones }) {
   return (
     <div className="pt-2 border-t border-white/5 space-y-1 text-left">
       <p className="text-[10px] font-semibold text-white/50 uppercase tracking-wider">
-        Maestrías Principales
+        {idioma === 'en' ? 'Top Masteries' : 'Maestrías Principales'}
       </p>
       <div className="flex gap-2">
         {lista.map((c, index) => (
@@ -68,7 +71,9 @@ export default function TopCampeones({ campeones }) {
             key={c.championId || index}
             className="bg-black/30 border border-white/10 px-2 py-1 rounded text-xs flex items-center gap-1.5"
           >
-            <span className="font-bold text-amber-300">Niv. {c.championLevel}</span>
+            <span className="font-bold text-amber-300">
+              {idioma === 'en' ? `Lvl. ${c.championLevel}` : `Niv. ${c.championLevel}`}
+            </span>
             <span className="text-white/60 font-mono text-[10px]">
               ({Math.round(c.championPoints / 1000)}k pts)
             </span>

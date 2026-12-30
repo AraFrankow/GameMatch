@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { authApi } from '../api';
 import Modal from './Modal';
-
-const ETIQUETAS_POSITIVAS = ['Buen compañero', 'Juega en equipo', 'Buena onda'];
-const ETIQUETAS_NEGATIVAS = ['Tóxico', 'AFK', 'Jugador Individualista', 'Troll'];
+import { useLanguage } from '../context/LanguageContext';
 
 export default function ModalCalificarJugador({ token, jugador, onClose, onCalificado }) {
+  const { idioma, t } = useLanguage();
   const [tipo, setTipo] = useState('positiva');
   const [etiqueta, setEtiqueta] = useState('');
   const [comentario, setComentario] = useState('');
@@ -13,6 +12,14 @@ export default function ModalCalificarJugador({ token, jugador, onClose, onCalif
   const [error, setError] = useState('');
 
   if (!jugador) return null;
+
+  const ETIQUETAS_POSITIVAS = idioma === 'en'
+    ? ['Good teammate', 'Team player', 'Good vibes']
+    : ['Buen compañero', 'Juega en equipo', 'Buena onda'];
+
+  const ETIQUETAS_NEGATIVAS = idioma === 'en'
+    ? ['Toxic', 'AFK', 'Selfish player', 'Troll']
+    : ['Tóxico', 'AFK', 'Jugador Individualista', 'Troll'];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -31,7 +38,7 @@ export default function ModalCalificarJugador({ token, jugador, onClose, onCalif
         onClose();
       }
     } catch (err) {
-      setError(err.message || 'Error al enviar la calificación');
+      setError(err.message || (idioma === 'en' ? 'Error submitting rating' : 'Error al enviar la calificación'));
     } finally {
       setCargando(false);
     }
@@ -43,8 +50,10 @@ export default function ModalCalificarJugador({ token, jugador, onClose, onCalif
     <Modal isOpen={Boolean(jugador)} onClose={onClose}>
       <div className="space-y-4 text-left">
         <div className="text-center space-y-1">
-          <h3 className="text-lg font-bold text-white">Calificar a {jugador.username}</h3>
-          <p className="text-xs text-white/50">Evaluá tu experiencia de juego reciente.</p>
+          <h3 className="text-lg font-bold text-white">{t('calificar_titulo')} {jugador.username}</h3>
+          <p className="text-xs text-white/50">
+            {idioma === 'en' ? 'Rate your recent gaming experience.' : 'Evaluá tu experiencia de juego reciente.'}
+          </p>
         </div>
 
         {error && <p className="bg-repRojo/10 text-repRojo text-xs p-2.5 rounded-xl text-center">{error}</p>}
@@ -63,7 +72,7 @@ export default function ModalCalificarJugador({ token, jugador, onClose, onCalif
                   : 'bg-surface/50 text-white/40 border-white/5 hover:text-white'
               }`}
             >
-              <span>👍</span> Positivo
+              <span>👍</span> {t('calificar_positivo')}
             </button>
 
             <button
@@ -78,12 +87,12 @@ export default function ModalCalificarJugador({ token, jugador, onClose, onCalif
                   : 'bg-surface/50 text-white/40 border-white/5 hover:text-white'
               }`}
             >
-              <span>👎</span> Negativo
+              <span>👎</span> {t('calificar_negativo')}
             </button>
           </div>
 
           <div>
-            <label className="block text-xs text-white/50 mb-2 font-medium">Etiqueta principal</label>
+            <label className="block text-xs text-white/50 mb-2 font-medium">{t('calificar_etiqueta')}</label>
             <div className="flex flex-wrap gap-1.5">
               {listaEtiquetas.map((item) => (
                 <button
@@ -105,12 +114,12 @@ export default function ModalCalificarJugador({ token, jugador, onClose, onCalif
           </div>
 
           <div>
-            <label className="block text-xs text-white/50 mb-1 font-medium">Comentario opcional</label>
+            <label className="block text-xs text-white/50 mb-1 font-medium">{t('calificar_comentario')}</label>
             <textarea
               rows="2"
               value={comentario}
               onChange={(e) => setComentario(e.target.value)}
-              placeholder="Escribí detalles sobre tu experiencia..."
+              placeholder={idioma === 'en' ? 'Write details about your experience...' : 'Escribí detalles sobre tu experiencia...'}
               className="w-full bg-surface border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-primary transition resize-none"
               maxLength={255}
             />
@@ -122,14 +131,14 @@ export default function ModalCalificarJugador({ token, jugador, onClose, onCalif
               onClick={onClose}
               className="flex-1 bg-surface hover:bg-white/10 text-white/70 text-xs py-2.5 rounded-xl transition cursor-pointer"
             >
-              Cancelar
+              {t('cancelar')}
             </button>
             <button
               type="submit"
               disabled={cargando}
               className="flex-1 bg-primary hover:bg-primary/90 text-white font-medium text-xs py-2.5 rounded-xl transition shadow-lg disabled:opacity-50 cursor-pointer"
             >
-              {cargando ? 'Enviando...' : 'Guardar calificación'}
+              {cargando ? (idioma === 'en' ? 'Sending...' : 'Enviando...') : t('calificar_guardar')}
             </button>
           </div>
         </form>

@@ -1,14 +1,16 @@
 import { useRef, useState, useEffect } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 const URL_API_BACKEND = `${API_URL}/api/usuarios/verificar-edad`;
 
 export default function VerificacionCamara({ token, onSuccess }) {
+  const { idioma } = useLanguage();
   const videoRef = useRef(null);
   const [stream, setStream] = useState(null);
   const [dispositivos, setDispositivos] = useState([]);
   const [dispositivoSeleccionado, setDispositivoSeleccionado] = useState('');
-  
+
   const [cargandoCamara, setCargandoCamara] = useState(false);
   const [procesandoIA, setProcesandoIA] = useState(false);
   const [error, setError] = useState('');
@@ -51,11 +53,21 @@ export default function VerificacionCamara({ token, onSuccess }) {
     } catch (err) {
       console.error(err);
       if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
-        setError('La cámara está en uso por otra aplicación. Cerrala e intentá de nuevo.');
+        setError(
+          idioma === 'en'
+            ? 'The camera is in use by another application. Close it and try again.'
+            : 'La cámara está en uso por otra aplicación. Cerrala e intentá de nuevo.'
+        );
       } else if (err.name === 'NotAllowedError') {
-        setError('Permiso de cámara denegado. Permitilo desde el navegador.');
+        setError(
+          idioma === 'en'
+            ? 'Camera permission denied. Allow it in your browser settings.'
+            : 'Permiso de cámara denegado. Permitilo desde el navegador.'
+        );
       } else {
-        setError('No se pudo acceder a la cámara: ' + err.message);
+        setError(
+          (idioma === 'en' ? 'Could not access the camera: ' : 'No se pudo acceder a la cámara: ') + err.message
+        );
       }
     } finally {
       setCargandoCamara(false);
@@ -104,7 +116,11 @@ export default function VerificacionCamara({ token, onSuccess }) {
       const data = await res.json();
 
       if (!res.ok || data.exito === false) {
-        throw new Error(data.message || data.error || 'Error al verificar la foto.');
+        throw new Error(
+          data.message ||
+            data.error ||
+            (idioma === 'en' ? 'Error verifying the photo.' : 'Error al verificar la foto.')
+        );
       }
 
       if (data.edad_estimada !== undefined) {
@@ -117,7 +133,10 @@ export default function VerificacionCamara({ token, onSuccess }) {
 
       if (onSuccess) onSuccess(data);
     } catch (err) {
-      setError(err.message || 'No se pudo completar la verificación.');
+      setError(
+        err.message ||
+          (idioma === 'en' ? 'Could not complete verification.' : 'No se pudo completar la verificación.')
+      );
     } finally {
       setProcesandoIA(false);
     }
@@ -127,7 +146,9 @@ export default function VerificacionCamara({ token, onSuccess }) {
     <div className="space-y-4 text-center p-2">
       {dispositivos.length > 1 && (
         <div className="max-w-xs mx-auto mb-2">
-          <label className="block text-[11px] text-white/50 mb-1">Cámara seleccionada:</label>
+          <label className="block text-[11px] text-white/50 mb-1">
+            {idioma === 'en' ? 'Selected camera:' : 'Cámara seleccionada:'}
+          </label>
           <select
             value={dispositivoSeleccionado}
             onChange={(e) => {
@@ -138,7 +159,7 @@ export default function VerificacionCamara({ token, onSuccess }) {
           >
             {dispositivos.map((d, index) => (
               <option key={d.deviceId || index} value={d.deviceId}>
-                {d.label || `Cámara ${index + 1}`}
+                {d.label || (idioma === 'en' ? `Camera ${index + 1}` : `Cámara ${index + 1}`)}
               </option>
             ))}
           </select>
@@ -155,10 +176,10 @@ export default function VerificacionCamara({ token, onSuccess }) {
             {cargandoCamara ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Iniciando cámara...</span>
+                <span>{idioma === 'en' ? 'Starting camera...' : 'Iniciando cámara...'}</span>
               </>
             ) : (
-              <span>Activar Cámara</span>
+              <span>{idioma === 'en' ? 'Enable Camera' : 'Activar Cámara'}</span>
             )}
           </button>
         </div>
@@ -176,7 +197,9 @@ export default function VerificacionCamara({ token, onSuccess }) {
             {procesandoIA && (
               <div className="absolute inset-0 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 z-10">
                 <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mb-3" />
-                <p className="text-white text-xs font-semibold mb-2">Analizando edad con Amazon AWS...</p>
+                <p className="text-white text-xs font-semibold mb-2">
+                  {idioma === 'en' ? 'Analyzing age with Amazon AWS...' : 'Analizando edad con Amazon AWS...'}
+                </p>
                 <div className="w-48 h-1.5 bg-white/20 rounded-full overflow-hidden">
                   <div className="h-full bg-primary rounded-full animate-pulse w-full" />
                 </div>
@@ -190,7 +213,13 @@ export default function VerificacionCamara({ token, onSuccess }) {
               disabled={procesandoIA}
               className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-5 py-2 rounded-xl transition shadow-md disabled:opacity-50 flex items-center gap-2"
             >
-              {procesandoIA ? 'Verificando...' : 'Tomar Foto y Verificar'}
+              {procesandoIA
+                ? idioma === 'en'
+                  ? 'Verifying...'
+                  : 'Verificando...'
+                : idioma === 'en'
+                ? 'Take Photo & Verify'
+                : 'Tomar Foto y Verificar'}
             </button>
           </div>
         </div>
@@ -198,7 +227,10 @@ export default function VerificacionCamara({ token, onSuccess }) {
 
       {edadEstimada !== null && (
         <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs p-3 rounded-xl max-w-sm mx-auto text-center font-medium">
-          Verificación exitosa. Edad estimada: <span className="font-bold text-sm text-white">{edadEstimada} años</span>
+          {idioma === 'en' ? 'Verification successful. Estimated age: ' : 'Verificación exitosa. Edad estimada: '}
+          <span className="font-bold text-sm text-white">
+            {edadEstimada} {idioma === 'en' ? 'years' : 'años'}
+          </span>
         </div>
       )}
 
