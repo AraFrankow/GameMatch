@@ -74,6 +74,7 @@ export default function PanelFiltros({ filtros, setFiltros, esPremium, onBuscar 
     setMostrarSugerencias(false);
     setFiltros({
       modo_juego: '',
+      idioma_juego: '',
       rango_edad: '',
       juego_steam: '',
       rango_lol: '',
@@ -141,7 +142,7 @@ export default function PanelFiltros({ filtros, setFiltros, esPremium, onBuscar 
           </div>
 
           {/* FILTROS BÁSICOS */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             <div>
               <label className="block text-[11px] text-white/60 mb-1 font-medium">{t('filtros_modo')}</label>
               <select
@@ -154,6 +155,23 @@ export default function PanelFiltros({ filtros, setFiltros, esPremium, onBuscar 
                 <option value="competitivo">{idioma === 'en' ? 'Competitive' : 'Competitivo'}</option>
                 <option value="casual">Casual</option>
                 <option value="ambos">{idioma === 'en' ? 'Both' : 'Ambos'}</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-[11px] text-white/60 mb-1 font-medium">
+                {idioma === 'en' ? 'Spoken language' : 'Idioma'}
+              </label>
+              <select
+                name="idioma_juego"
+                value={filtros.idioma_juego || ''}
+                onChange={handleChange}
+                className="w-full bg-surface border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-primary transition"
+              >
+                <option value="">{t('filtros_todos')}</option>
+                <option value="es">{idioma === 'en' ? 'Spanish' : 'Español'}</option>
+                <option value="en">{idioma === 'en' ? 'English' : 'Inglés'}</option>
+                <option value="ambos">{idioma === 'en' ? 'Spanish / English' : 'Español / Inglés'}</option>
               </select>
             </div>
 

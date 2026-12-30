@@ -24,6 +24,12 @@ function InsigniasUsuario({ usuario }) {
     ambos: idioma === 'en' ? 'Casual & Competitive' : 'Casual & Competitivo',
   };
 
+  const IDIOMAS_LABEL = {
+    es: idioma === 'en' ? 'Spanish' : 'Español',
+    en: idioma === 'en' ? 'English' : 'Inglés',
+    ambos: idioma === 'en' ? 'Spanish / English' : 'Español / Inglés',
+  };
+
   const esMenor = usuario.rango_edad === 'menor_18';
   const labelEdad = esMenor ? t('menor') : t('adulto');
   const esPremium = Boolean(usuario.es_premium || usuario.esPremium || Number(usuario.es_premium) === 1);
@@ -47,6 +53,15 @@ function InsigniasUsuario({ usuario }) {
           title={idioma === 'en' ? 'Preferred game mode' : 'Modo de juego preferido'}
         >
           {MODOS_LABEL[usuario.modo_juego] || usuario.modo_juego}
+        </span>
+      )}
+
+      {usuario.idioma_juego && (
+        <span
+          className="text-[10px] px-2 py-0.5 rounded-md font-medium bg-sky-500/10 text-sky-300 border border-sky-500/30 flex items-center gap-1"
+          title={idioma === 'en' ? 'Spoken language' : 'Idioma que habla'}
+        >
+          {IDIOMAS_LABEL[usuario.idioma_juego] || usuario.idioma_juego}
         </span>
       )}
 

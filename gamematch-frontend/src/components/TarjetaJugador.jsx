@@ -10,6 +10,12 @@ export default function TarjetaJugador({ jugador, onVerPerfil, onBloquear, onRep
     ambos: idioma === 'en' ? 'Casual & Competitive' : 'Casual & Competitivo',
   };
 
+  const IDIOMAS_LABEL = {
+    es: idioma === 'en' ? 'Spanish' : 'Español',
+    en: idioma === 'en' ? 'English' : 'Inglés',
+    ambos: idioma === 'en' ? 'Spanish / English' : 'Español / Inglés',
+  };
+
   const esPremium = Boolean(
     jugador.es_premium === true ||
       jugador.es_premium === 1 ||
@@ -74,6 +80,14 @@ export default function TarjetaJugador({ jugador, onVerPerfil, onBloquear, onRep
                 {jugador.modo_juego && (
                   <span className="text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-1.5 py-0.2 rounded text-[10px] font-medium">
                     {MODOS_LABEL[jugador.modo_juego] || jugador.modo_juego}
+                  </span>
+                )}
+                {jugador.idioma_juego && (
+                  <span
+                    className="text-sky-300 bg-sky-500/10 border border-sky-500/20 px-1.5 py-0.2 rounded text-[10px] font-medium"
+                    title={idioma === 'en' ? 'Spoken language' : 'Idioma que habla'}
+                  >
+                    {IDIOMAS_LABEL[jugador.idioma_juego] || jugador.idioma_juego}
                   </span>
                 )}
               </div>

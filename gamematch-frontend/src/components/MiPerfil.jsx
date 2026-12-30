@@ -6,7 +6,7 @@ import TarjetaRiot from './TarjetaRiot';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function MiPerfil({ token, usuario, onActualizarUsuario, onVolver }) {
-  const { idioma, setIdioma } = useLanguage();
+  const { idioma } = useLanguage();
 
   const RANGOS_EDAD = [
     { value: 'menor_18', label: idioma === 'en' ? 'Under 18' : 'Menor de 18' },
@@ -21,6 +21,12 @@ export default function MiPerfil({ token, usuario, onActualizarUsuario, onVolver
     { value: 'ambos', label: idioma === 'en' ? 'Both' : 'Ambos' },
   ];
 
+  const IDIOMAS_HABLADOS = [
+    { value: 'es', label: idioma === 'en' ? 'Spanish' : 'Español' },
+    { value: 'en', label: idioma === 'en' ? 'English' : 'Inglés' },
+    { value: 'ambos', label: idioma === 'en' ? 'Spanish / English' : 'Español / Inglés' },
+  ];
+
   const [perfil, setPerfil] = useState(null);
   const [editando, setEditando] = useState(false);
   const [cargando, setCargando] = useState(false);
@@ -32,6 +38,7 @@ export default function MiPerfil({ token, usuario, onActualizarUsuario, onVolver
     foto_perfil: usuario?.foto_perfil || '',
     rango_edad: usuario?.rango_edad || '18_25',
     modo_juego: usuario?.modo_juego || 'casual',
+    idioma_juego: usuario?.idioma_juego || 'es',
     biografia: usuario?.biografia || '',
   });
 
@@ -62,6 +69,7 @@ export default function MiPerfil({ token, usuario, onActualizarUsuario, onVolver
           foto_perfil: res.perfil.foto_perfil || '',
           rango_edad: res.perfil.rango_edad || '18_25',
           modo_juego: res.perfil.modo_juego || 'casual',
+          idioma_juego: res.perfil.idioma_juego || 'es',
           biografia: res.perfil.biografia || '',
         });
       }
@@ -176,6 +184,7 @@ export default function MiPerfil({ token, usuario, onActualizarUsuario, onVolver
   const esMayorDeEdad = form.rango_edad !== 'menor_18';
   const rangoTexto = RANGOS_EDAD.find((r) => r.value === form.rango_edad)?.label || form.rango_edad;
   const modoJuegoTexto = MODOS_JUEGO.find((m) => m.value === form.modo_juego)?.label || form.modo_juego;
+  const idiomaHabladoTexto = IDIOMAS_HABLADOS.find((i) => i.value === form.idioma_juego)?.label || form.idioma_juego;
 
   return (
     <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
@@ -186,18 +195,6 @@ export default function MiPerfil({ token, usuario, onActualizarUsuario, onVolver
         >
           {idioma === 'en' ? '← Back' : '← Volver'}
         </button>
-
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-white/50">{idioma === 'en' ? 'Language:' : 'Idioma:'}</span>
-          <select
-            value={idioma}
-            onChange={(e) => setIdioma(e.target.value)}
-            className="bg-surface border border-white/15 text-white text-xs rounded-lg px-2.5 py-1 outline-none focus:border-primary cursor-pointer"
-          >
-            <option value="es">ES - Español</option>
-            <option value="en">EN - English</option>
-          </select>
-        </div>
       </div>
 
       <div className="bg-card border border-white/10 rounded-2xl p-6 shadow-xl space-y-6">
@@ -247,6 +244,9 @@ export default function MiPerfil({ token, usuario, onActualizarUsuario, onVolver
               </span>
               <span className="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
                 {modoJuegoTexto}
+              </span>
+              <span className="bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                {idiomaHabladoTexto}
               </span>
             </div>
           </div>
@@ -818,6 +818,24 @@ export default function MiPerfil({ token, usuario, onActualizarUsuario, onVolver
                 {MODOS_JUEGO.map((m) => (
                   <option key={m.value} value={m.value}>
                     {m.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs text-white/60 mb-1 font-medium">
+                {idioma === 'en' ? 'Spoken language' : 'Idioma que hablás'}
+              </label>
+              <select
+                name="idioma_juego"
+                value={form.idioma_juego}
+                onChange={handleChange}
+                className="w-full bg-surface border border-white/10 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-primary transition cursor-pointer"
+              >
+                {IDIOMAS_HABLADOS.map((i) => (
+                  <option key={i.value} value={i.value}>
+                    {i.label}
                   </option>
                 ))}
               </select>

@@ -57,7 +57,12 @@ const Usuario = sequelize.define('Usuario', {
     allowNull: true,
     defaultValue: null,
     field: 'suspendido_hasta'
-  }
+  },
+  idioma_juego: { 
+    type: DataTypes.ENUM('es', 'en', 'ambos'), 
+    allowNull: false, 
+    defaultValue: 'es' 
+  },
 }, {
   tableName: 'usuarios',
   timestamps: true,

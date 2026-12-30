@@ -34,6 +34,7 @@ const buscarCompaneros = async (req, res) => {
       juego_id,
       plataforma,
       modo_juego,
+      idioma_juego,
       rango_edad,
       rango_lol,
       winrate_min,
@@ -51,6 +52,13 @@ const buscarCompaneros = async (req, res) => {
     };
 
     if (modo_juego) whereUsuario.modo_juego = modo_juego;
+    if (idioma_juego) {
+      if (idioma_juego === 'es' || idioma_juego === 'en') {
+        whereUsuario.idioma_juego = { [Op.in]: [idioma_juego, 'ambos'] };
+      } else {
+        whereUsuario.idioma_juego = idioma_juego;
+      }
+    }
     if (rango_edad) whereUsuario.rango_edad = rango_edad;
     if (estado) {
       whereUsuario.estado = estado;

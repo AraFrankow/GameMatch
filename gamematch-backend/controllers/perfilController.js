@@ -7,6 +7,7 @@ const PLATAFORMAS_VALIDAS = ['pc', 'consola', 'mobile'];
 const MODOS_JUEGO_VALIDOS = ['competitivo', 'casual', 'ambos'];
 const ESTADOS_VALIDOS = ['conectado', 'ausente', 'desconectado'];
 const RANGOS_EDAD_VALIDOS = ['menor_18', '18_25', '26_35', '36_mas'];
+const IDIOMAS_JUEGO_VALIDOS = ['es', 'en', 'ambos'];
 
 const construirPerfilCompleto = async (usuarioId) => {
   const includes = [
@@ -93,7 +94,7 @@ const obtenerPerfilPorId = async (req, res) => {
 
 const actualizarPerfil = async (req, res) => {
   try {
-    const { username, foto_perfil, usa_microfono, modo_juego, estado, rango_edad } = req.body;
+    const { username, foto_perfil, usa_microfono, modo_juego, idioma_juego, estado, rango_edad } = req.body;
     const usuario = req.usuario;
     if (username !== undefined) {
       if (username.trim().length < 3) {
@@ -112,6 +113,12 @@ const actualizarPerfil = async (req, res) => {
         return res.status(400).json({ error: `modo_juego debe ser: ${MODOS_JUEGO_VALIDOS.join(', ')}` });
       }
       usuario.modo_juego = modo_juego;
+    }
+    if (idioma_juego !== undefined) {
+      if (!IDIOMAS_JUEGO_VALIDOS.includes(idioma_juego)) {
+        return res.status(400).json({ error: `idioma_juego debe ser: ${IDIOMAS_JUEGO_VALIDOS.join(', ')}` });
+      }
+      usuario.idioma_juego = idioma_juego;
     }
     if (estado !== undefined) {
       if (!ESTADOS_VALIDOS.includes(estado)) {
